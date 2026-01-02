@@ -538,3 +538,112 @@ class GRASPSolver:
                 print(f"GRASP Iter {i}: New Best Makespan = {global_best_mksp}")
         
         return global_best_seq, global_best_mksp
+    
+    
+class TabuSolver:
+    def __init__(self, instance: 'FSSPInstance', tabu_tenure: int = 10, max_iter: int = 200, neighbor_sample_size: int = 50):
+        """
+        :param tabu_tenure: Number of iterations a move remains forbidden.
+        :param max_iter: Total iterations to run.
+        :param neighbor_sample_size: Number of neighbors to evaluate per iteration (to save time).
+        """
+        self.instance = instance
+        self.tabu_tenure = tabu_tenure
+        self.max_iter = max_iter
+        self.neighbor_sample_size = neighbor_sample_size
+
+    def solve(self, seed: Optional[List[str]] = None) -> Tuple[List[str], int]:
+        """
+        Executes the Tabu Search algorithm.
+        """
+        # 1. Initialization
+        if seed:
+            current_seq = list(seed)
+        else:
+            # Random initialization if no seed provided
+            current_seq = list(self.instance.jobs.keys())
+            random.shuffle(current_seq)
+
+        current_mksp = self.instance.calculate_makespan(current_seq)
+        
+        # Track Global Best
+        best_seq = list(current_seq)
+        best_mksp = current_mksp
+
+        # Tabu List: Stores { (job_a, job_b): expiry_iteration }
+        # We store the pair of jobs swapped to prevent swapping them back immediately.
+        tabu_list: Dict[Tuple[str, str], int] = {}
+
+        num_jobs = len(current_seq)
+
+        print(f"[Tabu] Starting: Init Makespan = {current_mksp}")
+
+        for iter_num in range(self.max_iter):
+            # 2. Generate Neighborhood (Swap Move)
+            # We look for the best admissible neighbor in a random sample of moves.
+            
+            candidates = []
+            
+            # Generate random distinct pairs of indices to swap
+            # Using a set to ensure unique pairs
+            swap_pairs = set()
+            while len(swap_pairs) < self.neighbor_sample_size:
+                i, j = random.sample(range(num_jobs), 2)
+                # Sort indices to handle pairs consistently
+                if i > j: i, j = j, i
+                swap_pairs.add((i, j))
+            
+            best_neighbor_seq = None
+            best_neighbor_mksp = float('inf')
+            best_move_pair = None # (job_a, job_b)
+
+            # Evaluate candidates
+            for i, j in swap_pairs:
+                # Create neighbor
+                neighbor = list(current_seq)
+                neighbor[i], neighbor[j] = neighbor[j], neighbor[i]
+                
+                # Identify the move by the jobs involved (sorted for consistency)
+                job_a, job_b = sorted((neighbor[i], neighbor[j]))
+                move_pair = (job_a, job_b)
+                
+                mksp = self.instance.calculate_makespan(neighbor)
+                
+                # 3. Tabu & Aspiration Check
+                is_tabu = False
+                if move_pair in tabu_list:
+                    if tabu_list[move_pair] > iter_num:
+                        is_tabu = True
+                
+                # Aspiration Criteria: Allow tabu move if it improves global best
+                if is_tabu and mksp < best_mksp:
+                    is_tabu = False
+                
+                # Store if it's the best admissible move found so far in this iteration
+                if not is_tabu:
+                    if mksp < best_neighbor_mksp:
+                        best_neighbor_mksp = mksp
+                        best_neighbor_seq = neighbor
+                        best_move_pair = move_pair
+
+            # 4. Update Current Solution
+            # If we found a valid neighbor (we almost always will, unless all sampled are tabu and worse)
+            if best_neighbor_seq is not None:
+                current_seq = best_neighbor_seq
+                current_mksp = best_neighbor_mksp
+                
+                # Update Tabu List
+                # Record the move with expiry time
+                tabu_list[best_move_pair] = iter_num + self.tabu_tenure
+                
+                # Update Global Best
+                if current_mksp < best_mksp:
+                    best_mksp = current_mksp
+                    best_seq = list(current_seq)
+                    print(f"Tabu Iter {iter_num}: New Best = {best_mksp}")
+            
+            # (Optional) Clean up expired tabu entries to save memory (rarely needed for small instances)
+            # if iter_num % 100 == 0:
+            #     tabu_list = {k: v for k, v in tabu_list.items() if v > iter_num}
+
+        return best_seq, best_mksp

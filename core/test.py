@@ -3,7 +3,7 @@ import time
 
 def main():
     # 1. Initialize the Problem Instance
-    instance = core.FSSPInstance.from_file("100.txt") # change this to your input
+    instance = core.FSSPInstance.from_file("taillard_benchmarks/ins_20_5_00.txt") # change this to your input
     instance.display_table()
 
     # START TIMING THE ENTIRE HYBRID PROCESS

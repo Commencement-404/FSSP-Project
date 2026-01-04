@@ -35,7 +35,7 @@ class Cubie:
         self.stagnation_counter += 1
             
         # SHOCK: If stuck for 20 cycles, inject 5 random sequences to break the deadlock
-        if self.stagnation_counter == 20:
+        if self.stagnation_counter == 5:
             best_ind = self.stack.get_best()
             if best_ind and self.instance_ref:
                 job_ids = list(self.instance_ref.jobs.keys())
@@ -49,7 +49,7 @@ class Cubie:
                 self.stack.merge_population(shocks)
 
         # ROTATION: Request only after significant stagnation (35 cycles)
-        if self.role == "CENTER" and self.stagnation_counter >= 35:
+        if self.role == "CENTER" and self.stagnation_counter >= 8:
             # Note: We do NOT reset here; the Controller resets after rotation execution
             return "REQUEST_ROTATION"
         

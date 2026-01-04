@@ -1,6 +1,7 @@
 import random
 import math
 from Core.Population import Individual
+from typing import List, Tuple, Optional
 
 def calculate_mksp(sequence, instance):
     """Local helper to avoid object-method overhead in workers."""
@@ -119,3 +120,59 @@ def run_aco(active_layer, instance, budget):
         pos = [p + random.uniform(-1, 1) for p in pos]
     new_seq = [j for _, j in sorted(zip(pos, job_ids))]
     return [Individual(new_seq, calculate_mksp(new_seq, instance))]
+
+def run_pso(active_layer, instance, budget):
+    """PURPLE: Hybrid PSO with SPV Rule & Local Search."""
+    job_ids = list(instance.jobs.keys())
+    n_jobs, n_part = len(job_ids), 15
+    w, c1, c2 = 0.5, 2.0, 2.0
+    
+    # 1. Initialize Global Best (Elitism from Active Layer)
+    g_seq, g_fit = list(job_ids), float('inf')
+    if active_layer:
+        # Pick the best from the cube to start
+        elite = min(active_layer, key=lambda x: x.fitness)
+        g_seq, g_fit = elite.sequence, elite.fitness
+
+    # 2. Init Swarm: X (Pos), V (Vel), P (Personal Best Pos), P_fit (Personal Best Fit)
+    # X stores 'float' ranks. If X[0]=1.5 and X[1]=0.2, job_ids[1] comes before job_ids[0]
+    X = [[random.uniform(0, n_jobs) for _ in range(n_jobs)] for _ in range(n_part)]
+    # Seed Particle 0 with the current best sequence (Inverse SPV)
+    X[0] = [g_seq.index(j) for j in job_ids] 
+    
+    V = [[random.uniform(-1, 1) for _ in range(n_jobs)] for _ in range(n_part)]
+    P, P_fit = [list(x) for x in X], [float('inf')] * n_part
+
+    # 3. Main Loop
+    for _ in range(max(1, budget // n_part)):
+        # Target vector: Convert Global Best Sequence back to Position vector
+        g_x = [g_seq.index(j) for j in job_ids]
+        
+        for i in range(n_part):
+            # Update Physics (Velocity + Position)
+            for d in range(n_jobs):
+                r1, r2 = random.random(), random.random()
+                V[i][d] = w*V[i][d] + c1*r1*(P[i][d]-X[i][d]) + c2*r2*(g_x[d]-X[i][d])
+                X[i][d] += V[i][d]
+
+            # SPV Rule: Convert Continuous Position -> Discrete Sequence
+            # We zip position values with job_ids, sort by position, and extract jobs
+            seq = [j for _, j in sorted(zip(X[i], job_ids))]
+            fit = calculate_mksp(seq, instance)
+
+            # Update Personal Best
+            if fit < P_fit[i]:
+                P_fit[i], P[i] = fit, list(X[i])
+                # Update Global Best
+                if fit < g_fit:
+                    g_fit, g_seq = fit, seq
+        
+        # Hybrid Step: Tiny stochastic local search on the Global Best
+        if random.random() < 0.3:
+            s = list(g_seq)
+            i1, i2 = random.sample(range(n_jobs), 2)
+            s.insert(i2, s.pop(i1))
+            if calculate_mksp(s, instance) < g_fit:
+                g_seq = s
+
+    return [Individual(g_seq, calculate_mksp(g_seq, instance))]

@@ -8,7 +8,11 @@ class RubikGUI:
         self.root = root
         self.root.title("Deep Rubik: Configuration")
         self.root.geometry("600x750") 
-        self.algos = ["GA", "SA", "TABU_SEARCH", "ACO", "GRASP", "VNS"]
+        
+        # ADD "PSO" HERE
+        self.algos = ["GA", "SA", "TABU_SEARCH", "GRASP", "VNS", "PSO"] #Removed ACO
+        
+        # CRITICAL FIX: Initialize this before building UI
         self.face_data = {}
         
         # UI Variables
@@ -49,15 +53,13 @@ class RubikGUI:
         ttk.Label(header_frame, text="Face Priority & Algorithms", 
                   font=('Arial', 10, 'bold')).pack(side="left")
         
-        # Button Container (Right aligned)
+        # Button Container
         btn_container = ttk.Frame(header_frame)
         btn_container.pack(side="right")
 
-        # NEW BUTTON: Shuffle Algorithms
         ttk.Button(btn_container, text="🎲 Algos", 
                    command=self.shuffle_algorithms).pack(side="left", padx=5)
 
-        # EXISTING BUTTON: Shuffle Priorities
         ttk.Button(btn_container, text="🎲 Priorities", 
                    command=self.shuffle_priorities).pack(side="left", padx=5)
 
@@ -81,34 +83,22 @@ class RubikGUI:
         ttk.Button(self.root, text="GENERATE PIPELINES & START", command=self.save).pack(pady=30)
 
     def shuffle_priorities(self):
-        """Randomly assigns unique priorities (1-6) to the faces."""
         priorities = [1, 2, 3, 4, 5, 6]
         random.shuffle(priorities)
-        
         for i, (face, (algo, pri_var)) in enumerate(self.face_data.items()):
             pri_var.set(priorities[i])
 
     def shuffle_algorithms(self):
-        """Randomly distributes the unique algorithms across the faces."""
-        # Create a copy of the list and shuffle it to ensure one of each type
         shuffled_algos = list(self.algos)
         random.shuffle(shuffled_algos)
-        
         for i, (face, (algo_var, pri)) in enumerate(self.face_data.items()):
-            algo_var.set(shuffled_algos[i])
+            algo_var.set(shuffled_algos[i % len(shuffled_algos)])
 
     def save(self):
-        # 1. Save Global Settings
         ui_config.MAX_CYCLES = self.max_cycles_var.get()
         ui_config.TOTAL_EVAL_BUDGET = self.budget_var.get()
-        
-        print(f"UI: Max Cycles set to {ui_config.MAX_CYCLES}")
-        print(f"UI: Evaluation Budget set to {ui_config.TOTAL_EVAL_BUDGET}")
-
-        # 2. Save Seeding Choice
         ui_config.SEEDING_STRATEGY = self.seed_var.get()
 
-        # 3. Save Raw Face Settings
         temp_settings = {}
         for face, (algo, pri) in self.face_data.items():
             temp_settings[face] = {"algo": algo.get(), "priority": pri.get()}

@@ -25,6 +25,10 @@ def get_algo_func(algo_name):
     elif name == "NEH":
         from Heuristics.ConstructiveNeh import run_neh
         return run_neh
+    # --- NEW ADDITION ---
+    elif name == "PSO":
+        from Heuristics.PSO import run_pso
+        return run_pso
 
     # Fallback if UI misbehaves
     return lambda active, inst, budg: active

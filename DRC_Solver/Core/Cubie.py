@@ -24,33 +24,42 @@ class Cubie:
         self.instance_ref = None # Set by Controller during init
 
     def wrap_up_cycle(self):
-        """Performs health checks and decides on rotation requests."""
+        """Performs health checks, manages Shadow Injection, and decides on rotation."""
         current_best = self.stack.get_best_fitness()
         
+        # 1. Update Stagnation Counter
         if current_best < self.last_best_fitness:
             self.last_best_fitness = current_best
             self.stagnation_counter = 0
             return "STABLE"
-        
-        self.stagnation_counter += 1
+        else:
+            self.stagnation_counter += 1
             
-        # SHOCK: If stuck for 20 cycles, inject 5 random sequences to break the deadlock
-        if self.stagnation_counter == 5:
-            best_ind = self.stack.get_best()
-            if best_ind and self.instance_ref:
-                job_ids = list(self.instance_ref.jobs.keys())
-                shocks = []
-                for _ in range(5):
-                    s = list(job_ids)
-                    random.shuffle(s)
-                    # We use a standalone makespan calculator or the instance method
-                    mksp = self.instance_ref.calculate_makespan(s)
-                    shocks.append(Individual(s, mksp))
-                self.stack.merge_population(shocks)
+        # 2. SHADOW RE-INJECTION (The Fix)
+        # Instead of 20 cycles of silence, we inject diversity early to prevent the rotation.
+        # Trigger this at stagnation = 5, 10, and 15
+        if self.stagnation_counter in [5, 10, 15]:
+            # Pull 3 "Forgotten Heroes" from the Shadow Layer
+            veterans = self.stack.pull_diverse_sample(size=3)
+            if veterans:
+                # Merge them back into the active layer to shake things up
+                self.stack.merge_population(veterans)
+            else:
+                # Fallback: If shadow is empty, add 2 random mutants
+                if self.instance_ref:
+                    best_ind = self.stack.get_best()
+                    mutants = []
+                    for _ in range(2):
+                        s = list(best_ind.sequence)
+                        random.shuffle(s) # Total randomize (Panic move)
+                        # We calculate fitness lazily or use instance
+                        fit = self.instance_ref.calculate_makespan(s)
+                        mutants.append(Individual(s, fit))
+                    self.stack.merge_population(mutants)
 
-        # ROTATION: Request only after significant stagnation (35 cycles)
-        if self.role == "CENTER" and self.stagnation_counter >= 8:
-            # Note: We do NOT reset here; the Controller resets after rotation execution
+        # 3. ROTATION REQUEST
+        # If we are still stuck after 20 cycles (despite Shadow injections), request rotation.
+        if self.role == "CENTER" and self.stagnation_counter >= 20:
             return "REQUEST_ROTATION"
         
         return "STABLE"

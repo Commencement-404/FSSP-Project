@@ -1,0 +1,224 @@
+{
+    "DEFAULT": {
+        "NEH": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {}
+        },
+        "SA": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {
+                "initial_temp": 5000.0,
+                "cooling_rate": 0.96
+            },
+            "solve": {
+                "max_outer": 100,
+                "max_inner": 800
+            }
+        },
+        "Tabu": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {
+                "max_iter": 50,
+                "tabu_range_min": 10,
+                "tabu_range_max": 25
+            },
+            "solve": {}
+        },
+        "GA": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {
+                "pop_size": 100,
+                "mutation_rate": 0.2,
+                "crossover_rate": 0.9
+            },
+            "solve": {
+                "generations": 150
+            }
+        },
+        "GRASP": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {
+                "alpha": 0.2
+            },
+            "solve": {
+                "iterations": 20
+            }
+        },
+        "HybridPSO": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {
+                "num_particles": 30,
+                "w": 0.5,
+                "c1": 2.0,
+                "c2": 2.0
+            },
+            "solve": {
+                "iterations": 50
+            }
+        },
+        "Scatter": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {
+                "ref_set_size": 10,
+                "max_iter": 15
+            },
+            "solve": {}
+        }
+    },
+    "No NEH": {
+        "NEH": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {}
+        },
+        "SA": {
+            "active": true,
+            "use_neh_seed": false,
+            "init": {
+                "initial_temp": 5000.0,
+                "cooling_rate": 0.96
+            },
+            "solve": {
+                "max_outer": 100,
+                "max_inner": 800
+            }
+        },
+        "Tabu": {
+            "active": true,
+            "use_neh_seed": false,
+            "init": {
+                "max_iter": 50,
+                "tabu_range_min": 10,
+                "tabu_range_max": 25
+            },
+            "solve": {}
+        },
+        "GA": {
+            "active": true,
+            "use_neh_seed": false,
+            "init": {
+                "pop_size": 100,
+                "mutation_rate": 0.2,
+                "crossover_rate": 0.9
+            },
+            "solve": {
+                "generations": 150
+            }
+        },
+        "GRASP": {
+            "active": true,
+            "use_neh_seed": false,
+            "init": {
+                "alpha": 0.2
+            },
+            "solve": {
+                "iterations": 20
+            }
+        },
+        "HybridPSO": {
+            "active": true,
+            "use_neh_seed": false,
+            "init": {
+                "num_particles": 30,
+                "w": 0.5,
+                "c1": 2.0,
+                "c2": 2.0
+            },
+            "solve": {
+                "iterations": 50
+            }
+        },
+        "Scatter": {
+            "active": true,
+            "use_neh_seed": false,
+            "init": {
+                "ref_set_size": 10,
+                "max_iter": 15
+            },
+            "solve": {}
+        }
+    },
+    "TUNED_NONEH": {
+        "NEH": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {}
+        },
+        "SA": {
+            "active": true,
+            "use_neh_seed": false,
+            "init": {
+                "initial_temp": 7266.285,
+                "cooling_rate": 0.828
+            },
+            "solve": {
+                "max_outer": 97,
+                "max_inner": 1024
+            }
+        },
+        "GA": {
+            "active": true,
+            "use_neh_seed": false,
+            "init": {
+                "pop_size": 42,
+                "mutation_rate": 0.474,
+                "crossover_rate": 0.719
+            },
+            "solve": {
+                "generations": 195
+            }
+        },
+        "Tabu": {
+            "active": true,
+            "use_neh_seed": false,
+            "init": {
+                "max_iter": 510,
+                "tabu_range_min": 15,
+                "tabu_range_max": 42
+            },
+            "solve": {}
+        },
+        "GRASP": {
+            "active": true,
+            "use_neh_seed": false,
+            "init": {
+                "alpha": 0.255
+            },
+            "solve": {
+                "iterations": 95
+            }
+        },
+        "HybridPSO": {
+            "active": true,
+            "use_neh_seed": false,
+            "init": {
+                "num_particles": 30,
+                "w": 0.5,
+                "c1": 2.0,
+                "c2": 2.0
+            },
+            "solve": {
+                "iterations": 50
+            }
+        },
+        "Scatter": {
+            "active": true,
+            "use_neh_seed": false,
+            "init": {
+                "ref_set_size": 10,
+                "max_iter": 15
+            },
+            "solve": {}
+        }
+    }
+}

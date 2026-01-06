@@ -6,11 +6,13 @@ import copy
 import random
 
 def atomic_worker(algo_name, active_layer, instance, budget):
-    """Standalone worker for multiprocessing stickers."""
-    from Heuristics.Stickers import run_ga, run_sa, run_tabu, run_grasp, run_vns, run_aco
+    # Add run_ig to imports
+    from Heuristics.Stickers import run_ga, run_sa, run_tabu, run_grasp, run_vns, run_aco, run_pso, run_ig
+    
     algo_map = {
         "GA": run_ga, "SA": run_sa, "TABU_SEARCH": run_tabu,
-        "GRASP": run_grasp, "VNS": run_vns, "ACO": run_aco
+        "GRASP": run_grasp, "VNS": run_vns, "ACO": run_aco, 
+        "PSO": run_pso, "IG": run_ig  # <--- ADD THIS
     }
     algo_func = algo_map.get(algo_name.upper(), run_ga)
     return algo_func(active_layer, instance, budget)

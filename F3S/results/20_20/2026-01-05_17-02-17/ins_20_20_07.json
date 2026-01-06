@@ -1,0 +1,233 @@
+{
+    "metadata": {
+        "instance": "ins_20_20_07",
+        "jobs": 20,
+        "machines": 20,
+        "best_known_ub": 2200,
+        "theoretical_lb": 1880
+    },
+    "results": {
+        "NEH": {
+            "makespan": 2249,
+            "time": 0.0047,
+            "sequence": [
+                "J4",
+                "J2",
+                "J16",
+                "J10",
+                "J20",
+                "J5",
+                "J1",
+                "J14",
+                "J6",
+                "J7",
+                "J3",
+                "J11",
+                "J17",
+                "J19",
+                "J13",
+                "J12",
+                "J8",
+                "J18",
+                "J15",
+                "J9"
+            ],
+            "gap_pct": 2.23,
+            "parameters": "Deterministic"
+        },
+        "HybridPSO": {
+            "makespan": 2249,
+            "time": 0.1427,
+            "sequence": [
+                "J4",
+                "J2",
+                "J16",
+                "J10",
+                "J20",
+                "J5",
+                "J1",
+                "J14",
+                "J6",
+                "J7",
+                "J3",
+                "J11",
+                "J17",
+                "J19",
+                "J13",
+                "J12",
+                "J8",
+                "J18",
+                "J15",
+                "J9"
+            ],
+            "gap_pct": 2.23,
+            "parameters": {
+                "num_particles": 30,
+                "w": 0.5,
+                "c1": 2.0,
+                "c2": 2.0,
+                "iterations": 50
+            }
+        },
+        "Tabu": {
+            "makespan": 2231,
+            "time": 0.4559,
+            "sequence": [
+                "J4",
+                "J2",
+                "J16",
+                "J10",
+                "J20",
+                "J5",
+                "J1",
+                "J14",
+                "J7",
+                "J3",
+                "J17",
+                "J11",
+                "J9",
+                "J19",
+                "J13",
+                "J12",
+                "J6",
+                "J8",
+                "J18",
+                "J15"
+            ],
+            "gap_pct": 1.41,
+            "parameters": {
+                "max_iter": 50,
+                "tabu_range_min": 10,
+                "tabu_range_max": 25
+            }
+        },
+        "GRASP": {
+            "makespan": 2213,
+            "time": 1.0058,
+            "sequence": [
+                "J4",
+                "J10",
+                "J17",
+                "J20",
+                "J6",
+                "J5",
+                "J11",
+                "J2",
+                "J16",
+                "J14",
+                "J7",
+                "J13",
+                "J9",
+                "J3",
+                "J15",
+                "J19",
+                "J8",
+                "J18",
+                "J12",
+                "J1"
+            ],
+            "gap_pct": 0.59,
+            "parameters": {
+                "alpha": 0.2,
+                "iterations": 20
+            }
+        },
+        "SA": {
+            "makespan": 2232,
+            "time": 2.5459,
+            "sequence": [
+                "J4",
+                "J2",
+                "J16",
+                "J10",
+                "J7",
+                "J17",
+                "J3",
+                "J5",
+                "J6",
+                "J13",
+                "J20",
+                "J11",
+                "J14",
+                "J19",
+                "J8",
+                "J18",
+                "J15",
+                "J12",
+                "J1",
+                "J9"
+            ],
+            "gap_pct": 1.45,
+            "parameters": {
+                "initial_temp": 5000.0,
+                "cooling_rate": 0.96,
+                "max_outer": 100,
+                "max_inner": 800
+            }
+        },
+        "GA": {
+            "makespan": 2239,
+            "time": 3.5857,
+            "sequence": [
+                "J4",
+                "J2",
+                "J16",
+                "J10",
+                "J20",
+                "J5",
+                "J1",
+                "J14",
+                "J17",
+                "J7",
+                "J3",
+                "J11",
+                "J6",
+                "J19",
+                "J13",
+                "J12",
+                "J8",
+                "J18",
+                "J15",
+                "J9"
+            ],
+            "gap_pct": 1.77,
+            "parameters": {
+                "pop_size": 100,
+                "mutation_rate": 0.2,
+                "crossover_rate": 0.9,
+                "generations": 150
+            }
+        },
+        "Scatter": {
+            "makespan": 2239,
+            "time": 5.0712,
+            "sequence": [
+                "J4",
+                "J2",
+                "J16",
+                "J10",
+                "J20",
+                "J5",
+                "J14",
+                "J6",
+                "J7",
+                "J17",
+                "J11",
+                "J3",
+                "J8",
+                "J1",
+                "J9",
+                "J19",
+                "J13",
+                "J12",
+                "J18",
+                "J15"
+            ],
+            "gap_pct": 1.77,
+            "parameters": {
+                "ref_set_size": 10,
+                "max_iter": 15
+            }
+        }
+    }
+}

@@ -156,7 +156,7 @@
         },
         "SA": {
             "active": true,
-            "use_neh_seed": false,
+            "use_neh_seed": true,
             "init": {
                 "initial_temp": 7266.285,
                 "cooling_rate": 0.828
@@ -168,7 +168,7 @@
         },
         "GA": {
             "active": true,
-            "use_neh_seed": false,
+            "use_neh_seed": true,
             "init": {
                 "pop_size": 42,
                 "mutation_rate": 0.474,
@@ -180,7 +180,7 @@
         },
         "Tabu": {
             "active": true,
-            "use_neh_seed": false,
+            "use_neh_seed": true,
             "init": {
                 "max_iter": 510,
                 "tabu_range_min": 15,
@@ -190,7 +190,7 @@
         },
         "GRASP": {
             "active": true,
-            "use_neh_seed": false,
+            "use_neh_seed": true,
             "init": {
                 "alpha": 0.255
             },
@@ -200,7 +200,7 @@
         },
         "HybridPSO": {
             "active": true,
-            "use_neh_seed": false,
+            "use_neh_seed": true,
             "init": {
                 "num_particles": 30,
                 "w": 0.5,
@@ -213,7 +213,7 @@
         },
         "Scatter": {
             "active": true,
-            "use_neh_seed": false,
+            "use_neh_seed": true,
             "init": {
                 "ref_set_size": 10,
                 "max_iter": 15

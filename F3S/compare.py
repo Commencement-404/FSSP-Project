@@ -11,17 +11,28 @@ import fssp_core as core
 import csv 
 
 class FSSPComparatorGUI:
-    def __init__(self, root):
-        self.root = root
-        self.root.title("FSSP Multi-Run Comparator (Data Science Mode)")
-        self.root.geometry("1500x950")
+    def __init__(self, parent_container):
+        # Refactored to accept a Frame/Tab instead of root Tk window
+        self.root = parent_container
         
         # --- Data State ---
-        # List of dicts: [{"label": "Tuned", "path": "results/20_5/run1"}, ...]
         self.datasets = [] 
         self.results_df = pd.DataFrame()
-        self.root_benchmarks_dir = os.path.join("benchmarks", "taillard")
         
+        # Robust Path Detection
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        possible_paths = [
+            os.path.join(current_dir, "Benchmarks"),
+            os.path.join(current_dir, "..", "Benchmarks")
+        ]
+        self.root_benchmarks_dir = ""
+        for p in possible_paths:
+            if os.path.exists(p):
+                self.root_benchmarks_dir = os.path.abspath(p)
+                break
+        if not self.root_benchmarks_dir:
+            self.root_benchmarks_dir = "Benchmarks" # Fallback
+
         # --- Layout ---
         self.setup_layout()
 
@@ -50,7 +61,6 @@ class FSSPComparatorGUI:
         self.tab_summary = ttk.Frame(self.notebook)
         self.tab_details = ttk.Frame(self.notebook)
         self.tab_gantt = ttk.Frame(self.notebook)
-        self.tab_convergence = ttk.Frame(self.notebook) # New idea for future
         
         self.notebook.add(self.tab_summary, text=' 📊 Comparative Summary ')
         self.notebook.add(self.tab_details, text=' 📉 Instance Details ')
@@ -67,12 +77,10 @@ class FSSPComparatorGUI:
         folder_selected = filedialog.askdirectory(title="Select a Result Folder (e.g. timestamp folder)")
         if not folder_selected: return
         
-        # Ask for a label
         default_label = os.path.basename(folder_selected)
         label = simpledialog.askstring("Label Dataset", "Enter a name for this run (e.g., 'Tuned', 'No-NEH'):", initialvalue=default_label)
         if not label: return
         
-        # Check duplicates
         for d in self.datasets:
             if d['label'] == label:
                 messagebox.showwarning("Duplicate", f"Label '{label}' already exists.")
@@ -119,19 +127,26 @@ class FSSPComparatorGUI:
                         inst = content['metadata']['instance']
                         bk = content['metadata'].get('best_known_ub', 0)
                         
-                        # Fallback for size detection
                         jobs = content['metadata'].get('jobs', 0)
                         machines = content['metadata'].get('machines', 0)
                         
                         for solver, res in content['results'].items():
                             if "error" in res: continue
                             
+                            avg_mksp = float(res.get('makespan', 0))
+                            best_mksp = float(res.get('best_makespan', avg_mksp))
+                            std_dev = float(res.get('std_dev', 0.0))
+                            reps = int(res.get('repetitions', 1))
+                            
                             all_rows.append({
                                 "Dataset": label,
                                 "Instance": inst,
                                 "Size": f"{jobs}x{machines}",
                                 "Solver": solver,
-                                "Makespan": float(res.get('makespan', 0)),
+                                "Makespan": avg_mksp,
+                                "BestMakespan": best_mksp,
+                                "StdDev": std_dev,
+                                "Reps": reps,
                                 "Gap": float(res.get('gap_pct', 0)),
                                 "Time": float(res.get('time', 0)),
                                 "Sequence": res.get('sequence', []),
@@ -141,25 +156,21 @@ class FSSPComparatorGUI:
                     print(f"Error reading {f}: {e}")
 
         self.results_df = pd.DataFrame(all_rows)
-        
-        # Refresh UI
         self.update_summary_tab()
         self.update_details_tab()
         self.update_gantt_selectors()
 
     # ------------------------------------------------------------------
-    # TAB 1: COMPARATIVE SUMMARY (Grouped Bar Charts)
+    # TAB 1: COMPARATIVE SUMMARY
     # ------------------------------------------------------------------
     def setup_summary_tab(self):
         pane = ttk.PanedWindow(self.tab_summary, orient=tk.VERTICAL)
         pane.pack(fill='both', expand=True, padx=5, pady=5)
         
-        # Plot Area
         self.summ_fig, self.summ_ax = plt.subplots(figsize=(10, 4))
         self.summ_canvas = FigureCanvasTkAgg(self.summ_fig, master=pane)
         pane.add(self.summ_canvas.get_tk_widget(), weight=2)
         
-        # Pivot Table Area
         frame_table = ttk.Frame(pane)
         pane.add(frame_table, weight=1)
         
@@ -178,8 +189,6 @@ class FSSPComparatorGUI:
             self.summ_canvas.draw()
             return
 
-        # 1. Visualization: Grouped Bar Chart (Avg Gap by Solver & Dataset)
-        # Pivot: Index=Solver, Columns=Dataset, Values=Gap
         df_avg = self.results_df.groupby(["Solver", "Dataset"])["Gap"].mean().unstack()
         
         if not df_avg.empty:
@@ -191,8 +200,6 @@ class FSSPComparatorGUI:
             self.summ_fig.tight_layout()
             self.summ_canvas.draw()
 
-        # 2. Table Data
-        # We want cols: Solver | Dataset A (Gap) | Dataset B (Gap) | ...
         cols = ["Solver"] + list(df_avg.columns)
         self.tree_summ["columns"] = cols
         
@@ -211,13 +218,12 @@ class FSSPComparatorGUI:
             self.tree_summ.insert("", "end", values=row)
 
     # ------------------------------------------------------------------
-    # TAB 2: INSTANCE DETAILS (Side-by-Side Table)
+    # TAB 2: INSTANCE DETAILS
     # ------------------------------------------------------------------
     def setup_details_tab(self):
         self.frame_details = ttk.Frame(self.tab_details)
         self.frame_details.pack(fill='both', expand=True, padx=5, pady=5)
         
-        # Controls
         ctrl = ttk.Frame(self.frame_details)
         ctrl.pack(fill='x', pady=5)
         ttk.Label(ctrl, text="Filter by Solver:").pack(side='left')
@@ -226,7 +232,6 @@ class FSSPComparatorGUI:
         self.combo_det_solver.pack(side='left', padx=5)
         self.combo_det_solver.bind("<<ComboboxSelected>>", self.filter_details_table)
         
-        # Table
         self.tree_det = ttk.Treeview(self.frame_details, show='headings')
         self.tree_det.pack(fill='both', expand=True)
         
@@ -248,16 +253,12 @@ class FSSPComparatorGUI:
         sel_solver = self.var_det_solver.get()
         if not sel_solver: sel_solver = "All"
         
-        # Filter Data
         df = self.results_df
         if sel_solver != "All":
             df = df[df["Solver"] == sel_solver]
             
-        # Pivot to compare Datasets side-by-side for each Instance
-        # Index: Instance. Columns: Dataset (Gap).
         pivot = df.pivot_table(index="Instance", columns="Dataset", values="Gap", aggfunc="first")
         
-        # Create Columns
         datasets = list(pivot.columns)
         cols = ["Instance"] + datasets
         self.tree_det["columns"] = cols
@@ -269,21 +270,14 @@ class FSSPComparatorGUI:
             self.tree_det.heading(ds, text=f"{ds} Gap%")
             self.tree_det.column(ds, width=100, anchor='center')
             
-        # Fill Rows
         for inst in pivot.index:
             row = [inst]
-            vals = []
             for ds in datasets:
                 val = pivot.loc[inst, ds]
                 if pd.isna(val):
                     row.append("-")
-                    vals.append(999) # For coloring logic
                 else:
                     row.append(f"{val:.2f}%")
-                    vals.append(val)
-            
-            # Highlight best logic (green if lowest)
-            # This is complex in treeview, let's just insert for now
             self.tree_det.insert("", "end", values=row)
 
     # ------------------------------------------------------------------
@@ -293,7 +287,6 @@ class FSSPComparatorGUI:
         ctrl = ttk.Frame(self.tab_gantt)
         ctrl.pack(fill='x', padx=10, pady=10)
         
-        # Selectors
         ttk.Label(ctrl, text="Instance:").pack(side='left')
         self.var_gantt_inst = tk.StringVar()
         self.cb_g_inst = ttk.Combobox(ctrl, textvariable=self.var_gantt_inst, width=15)
@@ -306,7 +299,6 @@ class FSSPComparatorGUI:
         
         ttk.Button(ctrl, text="Draw Comparison", command=self.draw_gantt).pack(side='left', padx=15)
         
-        # Plot
         self.gantt_fig, self.gantt_ax = plt.subplots(figsize=(10, 6))
         self.gantt_can = FigureCanvasTkAgg(self.gantt_fig, master=self.tab_gantt)
         self.gantt_can.get_tk_widget().pack(fill='both', expand=True)
@@ -325,7 +317,6 @@ class FSSPComparatorGUI:
         
         if not inst_name or not solver: return
         
-        # Get data for all datasets
         subset = self.results_df[
             (self.results_df["Instance"] == inst_name) & 
             (self.results_df["Solver"] == solver)
@@ -333,34 +324,27 @@ class FSSPComparatorGUI:
         
         if subset.empty: return
         
-        # We need to load the actual Instance object to get processing times
-        # We assume the file exists in the standard path or we search for it
-        # Just grabbing the first dataset path to find the instance file... crude but works
         first_path = self.datasets[0]['path']
-        # Try to deduce where the .txt file is. 
-        # Vis logic: usually "benchmarks/taillard/SIZE/INST.txt"
-        # We'll try to reconstruct from "Size" col
-        size_str = subset.iloc[0]["Size"] # "20x5" or "20_5"
-        # If stored as 20x5, convert to 20_5
+        size_str = str(subset.iloc[0]["Size"])
         size_dir = size_str.replace("x", "_")
         
-        inst_path = os.path.join(self.root_benchmarks_dir, size_dir, f"{inst_name}.txt")
-        if not os.path.exists(inst_path):
-             # Try flat search
-             inst_path = None
-             for root, _, files in os.walk("benchmarks"):
-                 if f"{inst_name}.txt" in files:
-                     inst_path = os.path.join(root, f"{inst_name}.txt")
-                     break
-        
+        inst_path = None
+        candidate = os.path.join(self.root_benchmarks_dir, size_dir, f"{inst_name}.txt")
+        if os.path.exists(candidate):
+            inst_path = candidate
+        else:
+            for root, _, files in os.walk(self.root_benchmarks_dir):
+                if f"{inst_name}.txt" in files:
+                    inst_path = os.path.join(root, f"{inst_name}.txt")
+                    break
+
         if not inst_path: 
-            self.gantt_ax.text(0.5, 0.5, "Benchmark File Not Found", ha='center')
+            self.gantt_ax.text(0.5, 0.5, f"Benchmark File Not Found:\n{inst_name}.txt", ha='center', va='center', color='red')
             self.gantt_can.draw()
             return
             
         instance = core.FSSPInstance.from_file(inst_path)
         
-        # Draw subplots: One for each Dataset
         datasets = subset["Dataset"].unique()
         n_ds = len(datasets)
         
@@ -374,10 +358,18 @@ class FSSPComparatorGUI:
             ax = axes[i]
             row = subset[subset["Dataset"] == ds_label].iloc[0]
             seq = row["Sequence"]
+            
             makespan = row["Makespan"]
             gap = row["Gap"]
+            reps = row["Reps"]
             
-            # Gantt Logic
+            if reps > 1:
+                best_val = row["BestMakespan"]
+                std_dev = row["StdDev"]
+                title_str = f"[{ds_label}] Avg: {makespan:.1f} | Best: {int(best_val)} | SD: {std_dev:.2f} | Gap: {gap:.2f}% (n={reps})"
+            else:
+                title_str = f"[{ds_label}] MKSP: {int(makespan)} (Gap {gap:.2f}%)"
+            
             comp = [[0]*(instance.num_machines+1) for _ in range(len(seq)+1)]
             
             for j, job in enumerate(seq, 1):
@@ -391,7 +383,7 @@ class FSSPComparatorGUI:
             
             ax.set_yticks(range(instance.num_machines))
             ax.set_yticklabels([f"M{k+1}" for k in range(instance.num_machines)])
-            ax.set_title(f"[{ds_label}] MKSP: {int(makespan)} (Gap {gap:.2f}%)")
+            ax.set_title(title_str, fontsize=10, fontweight='bold')
             ax.grid(axis='x', linestyle=':')
 
         self.gantt_fig.tight_layout()

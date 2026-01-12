@@ -1,0 +1,104 @@
+{
+    "Default": {
+        "max_cycles": 100,
+        "budget": 500,
+        "seed_method": "NEH",
+        "faces": {
+            "FRONT": {
+                "solver": "GASolver",
+                "params": {
+                    "mutation_rate": "0.15",
+                    "crossover_rate": "0.8",
+                    "elitism": "2"
+                }
+            },
+            "BACK": {
+                "solver": "SASolver",
+                "params": {
+                    "start_temp": "100.0",
+                    "cooling_rate": "0.95"
+                }
+            },
+            "UP": {
+                "solver": "TabuSolver",
+                "params": {
+                    "tenure": "6",
+                    "check_ratio": "0.2"
+                }
+            },
+            "DOWN": {
+                "solver": "IGSolver",
+                "params": {
+                    "destruction_size": "4",
+                    "temperature": "0.4"
+                }
+            },
+            "LEFT": {
+                "solver": "PSOSolver",
+                "params": {
+                    "swarm_size": "15",
+                    "w": "0.5",
+                    "c1": "2.0",
+                    "c2": "2.0"
+                }
+            },
+            "RIGHT": {
+                "solver": "GRASPSolver",
+                "params": {
+                    "greediness": "0.2"
+                }
+            }
+        }
+    },
+    "man": {
+        "max_cycles": 100,
+        "budget": 500,
+        "seed_method": "NEH",
+        "faces": {
+            "FRONT": {
+                "solver": "GRASPSolver",
+                "params": {
+                    "greediness": "0.2"
+                }
+            },
+            "BACK": {
+                "solver": "PSOSolver",
+                "params": {
+                    "swarm_size": "15",
+                    "w": "0.5",
+                    "c1": "2.0",
+                    "c2": "2.0"
+                }
+            },
+            "UP": {
+                "solver": "IGSolver",
+                "params": {
+                    "destruction_size": "4",
+                    "temperature": "0.4"
+                }
+            },
+            "DOWN": {
+                "solver": "TabuSolver",
+                "params": {
+                    "tenure": "6",
+                    "check_ratio": "0.2"
+                }
+            },
+            "LEFT": {
+                "solver": "SASolver",
+                "params": {
+                    "start_temp": "100.0",
+                    "cooling_rate": "0.95"
+                }
+            },
+            "RIGHT": {
+                "solver": "GASolver",
+                "params": {
+                    "mutation_rate": "0.1",
+                    "crossover_rate": "0.8",
+                    "elitism": "2"
+                }
+            }
+        }
+    }
+}

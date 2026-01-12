@@ -1,0 +1,119 @@
+{
+    "metadata": {
+        "instance": "ins_20_5_09",
+        "jobs": 20,
+        "machines": 5,
+        "best_known_ub": 1108,
+        "theoretical_lb": 1082,
+        "date": "2026-01-11",
+        "time": "15:39:20",
+        "repetitions": 1
+    },
+    "results": {
+        "NEH": {
+            "makespan": 1151,
+            "best_makespan": 1151,
+            "worst_makespan": 1151,
+            "std_dev": 0.0,
+            "time": 0.0011,
+            "sequence": [
+                "J7",
+                "J19",
+                "J11",
+                "J12",
+                "J16",
+                "J6",
+                "J1",
+                "J13",
+                "J10",
+                "J15",
+                "J2",
+                "J8",
+                "J3",
+                "J4",
+                "J18",
+                "J14",
+                "J17",
+                "J5",
+                "J20",
+                "J9"
+            ],
+            "gap_pct": 3.88,
+            "parameters": "Deterministic"
+        },
+        "GASolver": {
+            "makespan": 1151,
+            "best_makespan": 1151,
+            "worst_makespan": 1151,
+            "std_dev": 0.0,
+            "time": 0.0656,
+            "sequence": [
+                "J16",
+                "J7",
+                "J6",
+                "J8",
+                "J10",
+                "J12",
+                "J11",
+                "J17",
+                "J2",
+                "J1",
+                "J5",
+                "J14",
+                "J13",
+                "J19",
+                "J18",
+                "J3",
+                "J15",
+                "J4",
+                "J20",
+                "J9"
+            ],
+            "gap_pct": 3.88,
+            "parameters": {
+                "generations": 100,
+                "pop_size": 50,
+                "mutation_rate": 0.2,
+                "crossover_rate": 0.9,
+                "seeded_by_neh": false
+            }
+        },
+        "SASolver": {
+            "makespan": 1157,
+            "best_makespan": 1157,
+            "worst_makespan": 1157,
+            "std_dev": 0.0,
+            "time": 0.0912,
+            "sequence": [
+                "J5",
+                "J7",
+                "J11",
+                "J18",
+                "J2",
+                "J1",
+                "J16",
+                "J3",
+                "J13",
+                "J12",
+                "J6",
+                "J10",
+                "J15",
+                "J14",
+                "J17",
+                "J19",
+                "J8",
+                "J20",
+                "J4",
+                "J9"
+            ],
+            "gap_pct": 4.42,
+            "parameters": {
+                "initial_temp": 1000.0,
+                "cooling_rate": 0.95,
+                "max_outer": 100,
+                "max_inner": 100,
+                "seeded_by_neh": false
+            }
+        }
+    }
+}

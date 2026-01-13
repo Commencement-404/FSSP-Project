@@ -16,9 +16,6 @@ RESULTS_BASE = CURRENT_SCRIPT_DIR / "Results"
 # --- 2. ENGINE CLASS ---
 
 class DRCEngine:
-    """
-    Orchestrates the execution of the Deep Rubik's Cube Solver.
-    """
     def __init__(self, log_callback: Optional[Callable[[str], None]] = None):
         self.log_callback = log_callback if log_callback else print
         self.stop_flag = False
@@ -59,11 +56,18 @@ class DRCEngine:
         seed_method = config.get("seed_method", "NEH")
         face_config = config.get("faces", {})
         
+        # [NEW] Extract New Parameters
+        threads = int(config.get("threads", 8))
+        active_cap = int(config.get("active_cap", 20))
+        entropy_chance = float(config.get("entropy_chance", 0.10))
+        inbreeding_limit = int(config.get("inbreeding_limit", 5))
+        
         self.log("-" * 65)
         self.log(f"DEEP RUBIK SOLVER | Running: {file_path.name}")
         self.log(f"Size: {instance.num_jobs}x{instance.num_machines} | Target (Taillard UB): {instance.target_makespan}")
-        self.log(f"Cores: 8 | Seeding: {seed_method}")
+        self.log(f"Cores: {threads} | Seeding: {seed_method}")
         self.log(f"Budget: {budget_per_cycle} | Cycles: {max_cycles}")
+        self.log(f"Params: Cap={active_cap}, Entropy={entropy_chance}, Inbreeding={inbreeding_limit}")
         self.log("") 
 
         try:
@@ -72,8 +76,10 @@ class DRCEngine:
                 face_config=face_config,
                 config=config,           
                 seed_method=seed_method,
-                active_cap=20,  
-                threads=8       
+                active_cap=active_cap,
+                threads=threads,
+                entropy_chance=entropy_chance,
+                inbreeding_limit=inbreeding_limit
             )
         except Exception as e:
             self.log(f"[CRITICAL ERROR] Solver Init Failed: {e}")
@@ -85,11 +91,10 @@ class DRCEngine:
         best_sequence = []
         trajectory = [] 
         
-        try: # [UPDATE] Catch Keyboard Interrupt
+        try:
             for cycle in range(1, max_cycles + 1):
                 cycle_start = time.time()
                 
-                # [UPDATE] Check Stop Flag
                 if self.stop_flag:
                     self.log("[STOP] User aborted execution via GUI.")
                     break

@@ -15,9 +15,16 @@ from drc_heuristics import (
 # ---------------------------------------------------------
 
 class Cubie:
-    def __init__(self, x, y, z, active_cap=20, shadow_cap=200, diversity_threshold=0.4):
+    def __init__(self, x, y, z, active_cap=20, shadow_cap=200, diversity_threshold=0.4, 
+                 triggers=None, inbreeding_limit=5):
         self.pos = (x, y, z)
         
+        # Logic Gating Triggers
+        self.triggers = triggers if triggers else {
+            "osmosis": 5, "shadow": 10, "rotation": 20
+        }
+        self.inbreeding_limit = inbreeding_limit
+
         # 1. DETERMINE TYPE (Center/Edge/Corner)
         conn_degree = sum(1 for c in [x, y, z] if c != 1)
         if conn_degree == 1: self.role = "CENTER"
@@ -36,14 +43,7 @@ class Cubie:
         self.digestion_timer = 0
 
     def wrap_up_cycle(self) -> str:
-        """
-        The Escalation Ladder:
-        1. Decrement Digestion Timer (Asynchronous Clock)
-        2. Stuck? -> Shatter Membrane (Osmosis)
-        3. Still Stuck? -> Shadow Injection (Memory)
-        4. Center Stuck? -> Request Rotation
-        """
-        # 1. Update Internal Clock
+        """The Escalation Ladder (Dynamic)"""
         if self.digestion_timer > 0:
             self.digestion_timer -= 1
         
@@ -52,44 +52,41 @@ class Cubie:
         
         current_fit = current_best.fitness
 
-        # Update Stagnation
         if current_fit < self.last_best_fitness:
             self.last_best_fitness = current_fit
             self.stagnation_counter = 0 
         else:
             self.stagnation_counter += 1
 
-        # Check Health (Inbreeding)
-        is_inbred = len(self.stack.active_layer) < 5 
+        # Check Health (Dynamic Inbreeding Limit)
+        is_inbred = len(self.stack.active_layer) < self.inbreeding_limit
 
         # LEVEL 1: MEMBRANE SHATTER
-        if (self.stagnation_counter >= 5 or is_inbred) and self.digestion_timer == 0:
+        if (self.stagnation_counter >= self.triggers['osmosis'] or is_inbred) and self.digestion_timer == 0:
             self.membrane_state = "SHATTERED"
         else:
             self.membrane_state = "RIGID"
 
         # LEVEL 2: SHADOW INJECTION
-        if (self.stagnation_counter == 10) or is_inbred:
+        if (self.stagnation_counter == self.triggers['shadow']) or is_inbred:
             veterans = self.stack.get_diverse_sample(size=5)
             if veterans:
                 self.stack.merge(veterans)
 
         # LEVEL 3: ROTATION REQUEST (Centers Only)
-        if self.role == "CENTER" and self.stagnation_counter >= 20:
+        if self.role == "CENTER" and self.stagnation_counter >= self.triggers['rotation']:
             return "REQUEST_ROTATION"
         
         return "STABLE"
 
     def interact(self, migrant: Individual):
         """Membrane Protocol with Refractory Period."""
-        # 1. Closed Borders Check
         if self.digestion_timer > 0: return
 
-        # 2. Osmosis Acceptance
         if self.membrane_state == "SHATTERED":
             added = self.stack.add(migrant)
             if added:
-                self.digestion_timer = 20
+                self.digestion_timer = self.triggers['rotation']
                 self.membrane_state = "RIGID"
 
 
@@ -98,7 +95,8 @@ class Cubie:
 # ---------------------------------------------------------
 
 class RubiksCubeSolver:
-    def __init__(self, instance: JSSPInstance, face_config: Dict, config: Dict = None, seed_method="NEH", active_cap=20, threads=8):
+    def __init__(self, instance: JSSPInstance, face_config: Dict, config: Dict = None, seed_method="NEH", 
+                 active_cap=20, threads=8, entropy_chance=0.10, inbreeding_limit=5):
         self.instance = instance
         self.face_config = face_config
         self.config = config if config else {}
@@ -109,10 +107,21 @@ class RubiksCubeSolver:
             (0, 1, 1): 'LEFT',  (2, 1, 1): 'RIGHT'
         }
         
-        # Unpack Advanced Configs
+        # Advanced Configs
         self.cataclysm_trigger = int(self.config.get("cataclysm_trigger", 100))
         self.diversity_threshold = float(self.config.get("diversity_threshold", 0.4))
         self.shadow_cap = int(self.config.get("shadow_cap", 200))
+        
+        # [NEW] Dynamic Parameters
+        self.active_cap = active_cap
+        self.entropy_chance = entropy_chance
+        self.inbreeding_limit = inbreeding_limit
+        
+        self.logic_triggers = {
+            "osmosis": int(self.config.get("trigger_osmosis", 5)),
+            "shadow": int(self.config.get("trigger_shadow", 10)),
+            "rotation": int(self.config.get("trigger_rotation", 20))
+        }
         
         self.global_stagnation = 0
         self.best_observed_global = float('inf')
@@ -135,7 +144,7 @@ class RubiksCubeSolver:
             else:
                 self.solvers[face] = GASolver()
 
-        self._init_grid(active_cap)
+        self._init_grid(self.active_cap)
         self._seed_grid(seed_method)
 
     def _init_grid(self, cap):
@@ -147,7 +156,9 @@ class RubiksCubeSolver:
                         x, y, z, 
                         active_cap=cap, 
                         shadow_cap=self.shadow_cap,
-                        diversity_threshold=self.diversity_threshold
+                        diversity_threshold=self.diversity_threshold,
+                        triggers=self.logic_triggers,
+                        inbreeding_limit=self.inbreeding_limit
                     )
 
     def _seed_grid(self, method):
@@ -285,11 +296,9 @@ class RubiksCubeSolver:
         # 2. OSMOSIS
         self._perform_osmosis()
 
-        # 3. GLOBAL MONITORING & DIVERSITY CALC
+        # 3. GLOBAL MONITORING
         global_best_now = float('inf')
         global_seq = []
-        
-        # Calculate Global Diversity (Unique Genomes / Total Population)
         all_hashes = set()
         total_pop_count = 0
 
@@ -300,7 +309,6 @@ class RubiksCubeSolver:
                     global_best_now = best.fitness
                     global_seq = best.sequence
             
-            # Diversity Stats
             for ind in cubie.stack.active_layer:
                 all_hashes.add(tuple(ind.sequence))
                 total_pop_count += 1
@@ -317,7 +325,7 @@ class RubiksCubeSolver:
             self._trigger_cataclysm()
             cataclysm_triggered = True
 
-        # 4. STATS & REQUESTS (SNAPSHOT GENERATION)
+        # 4. STATS & REQUESTS
         requests = []
         grid_snapshot = {}
         total_fit = 0
@@ -333,7 +341,6 @@ class RubiksCubeSolver:
             else:
                 c_avg = 0
 
-            # [FIX] Look up Solvers for Snapshot
             touching_faces = self.get_touching_faces(pos)
             active_algos = []
             for f in touching_faces:
@@ -345,7 +352,7 @@ class RubiksCubeSolver:
                     "fitness": best.fitness,
                     "avg": c_avg,
                     "stagnation": cubie.stagnation_counter,
-                    "solvers": active_algos # Added Solvers
+                    "solvers": active_algos
                 }
 
             status = cubie.wrap_up_cycle()
@@ -356,7 +363,8 @@ class RubiksCubeSolver:
 
         # 5. DYNAMIC TOPOLOGY
         if not cataclysm_triggered:
-            if random.random() < 0.10:
+            # [NEW] Use Dynamic Entropy Chance
+            if random.random() < self.entropy_chance:
                 centers = [p for p, c in self.grid.items() if c.role == "CENTER"]
                 target = random.choice(centers)
                 print(f" [!] ENTROPY ROTATION TRIGGERED: {self.face_map.get(target)}")
@@ -372,7 +380,7 @@ class RubiksCubeSolver:
             "global_best": self.best_observed_global,
             "global_avg": global_avg,
             "global_seq": global_seq,
-            "global_div": global_div_score, # Added Diversity
+            "global_div": global_div_score,
             "rotation": rotation_triggered or cataclysm_triggered,
             "grid_snapshot": grid_snapshot
         }

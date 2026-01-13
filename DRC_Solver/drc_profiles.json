@@ -3,17 +3,16 @@
         "max_cycles": 100,
         "budget": 500,
         "seed_method": "NEH",
-        "deep_architecture": {
-            "active_cap": 20,
-            "shadow_cap": 500,
-            "diversity_threshold": 0.4,
-            "level_1_membrane": 5,
-            "level_2_shadow": 10,
-            "level_3_rotation": 20,
-            "level_4_seismic": 100,
-            "entropy_chance": 0.03,
-            "mutation_rate": 0.15
-        },
+        "cataclysm_trigger": 100,
+        "diversity_threshold": 0.4,
+        "shadow_cap": 200,
+        "active_cap": 20,
+        "threads": 8,
+        "entropy_chance": 0.1,
+        "inbreeding_limit": 5,
+        "trigger_osmosis": 5,
+        "trigger_shadow": 10,
+        "trigger_rotation": 20,
         "faces": {
             "FRONT": {
                 "solver": "GASolver",
@@ -65,6 +64,9 @@
         "max_cycles": 100,
         "budget": 500,
         "seed_method": "NEH",
+        "cataclysm_trigger": 200,
+        "diversity_threshold": 0.4,
+        "shadow_cap": 200,
         "faces": {
             "FRONT": {
                 "solver": "GRASPSolver",

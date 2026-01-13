@@ -164,7 +164,7 @@ class ReplayWindow(tk.Toplevel):
         self.btn_play = ttk.Button(ctrl_frame, text="▶ Play", command=self.toggle_play)
         self.btn_play.pack(side='left', padx=2)
         
-        # [NEW] View Mode Selector
+        # View Mode Selector
         ttk.Label(ctrl_frame, text="View:").pack(side='left', padx=(15, 2))
         self.var_view_mode = tk.StringVar(value="Fitness (Rel)")
         self.cb_view = ttk.Combobox(ctrl_frame, textvariable=self.var_view_mode, 
@@ -208,7 +208,7 @@ class ReplayWindow(tk.Toplevel):
         self.term = scrolledtext.ScrolledText(self.frame_term, state='disabled', bg="#1e1e1e", fg="#00ff00", font=("Consolas", 9))
         self.term.pack(fill='both', expand=True)
         
-        # [NEW] Copy Context Menu
+        # Copy Context Menu
         self.context_menu = tk.Menu(self.frame_term, tearoff=0)
         self.context_menu.add_command(label="Copy", command=self.copy_selection)
         self.term.bind("<Button-3>", lambda e: self.context_menu.tk_popup(e.x_root, e.y_root))
@@ -397,7 +397,9 @@ class DRCStudio:
         self.profiles = {}
         self.current_profile_name = tk.StringVar()
         
+        # [NEW] Setup UI with Tabs
         self.setup_layout()
+        
         self.load_profiles()
         self.scan_benchmarks_root()
         
@@ -408,11 +410,51 @@ class DRCStudio:
     def dummy_log(self, msg): pass
 
     def setup_layout(self):
-        main = ttk.Frame(self.root, padding=15)
-        main.pack(fill='both', expand=True)
+        # 1. Main Tab Control
+        self.tabs = ttk.Notebook(self.root)
+        self.tabs.pack(fill='both', expand=True, padx=5, pady=5)
+        
+        # Tab 1: Setup
+        self.tab_setup = ttk.Frame(self.tabs, padding=10)
+        self.tabs.add(self.tab_setup, text="  🛠️ Setup  ")
+        
+        # Tab 2: Hyper-Heuristics
+        self.tab_faces = ttk.Frame(self.tabs, padding=10)
+        self.tabs.add(self.tab_faces, text="  🎲 Hyper-Heuristics  ")
+        
+        # Tab 3: Deep Logic (The requested separate tab)
+        self.tab_logic = ttk.Frame(self.tabs, padding=10)
+        self.tabs.add(self.tab_logic, text="  🧠 Deep Logic  ")
 
-        # 0. Profiles
-        pf = ttk.LabelFrame(main, text=" 0. Profiles ", padding=10); pf.pack(fill='x', pady=5)
+        # --- FILL TAB 1 (Setup) ---
+        self._build_setup_tab()
+        
+        # --- FILL TAB 2 (Faces) ---
+        self._build_faces_tab()
+        
+        # --- FILL TAB 3 (Deep Logic) ---
+        self._build_logic_tab()
+
+        # --- ACTION AREA (Bottom, outside tabs) ---
+        act_frame = ttk.Frame(self.root, padding=10)
+        act_frame.pack(fill='x', side='bottom')
+        
+        self.btn_run = ttk.Button(act_frame, text="▶ CALCULATE (RUN)", style="Big.TButton", command=self.start_calc)
+        self.btn_run.pack(side='left', fill='x', expand=True, ipady=5, padx=(0, 2))
+        
+        self.btn_stop = ttk.Button(act_frame, text="⏹ STOP (ESC)", command=self.stop_benchmark, state='disabled')
+        self.btn_stop.pack(side='left', fill='x', ipady=5, padx=(2, 0))
+
+        self.btn_replay = ttk.Button(self.root, text="👁 WATCH REPLAY (LOAD)", command=self.load_replay)
+        self.btn_replay.pack(fill='x', padx=10, pady=(0, 10), side='bottom')
+
+        # Bind ESC key to stop
+        self.root.bind('<Escape>', lambda e: self.stop_benchmark())
+
+    def _build_setup_tab(self):
+        # Profiles
+        pf = ttk.LabelFrame(self.tab_setup, text=" 0. Profiles ", padding=10)
+        pf.pack(fill='x', pady=5)
         r0 = ttk.Frame(pf); r0.pack(fill='x')
         self.cb_profile = ttk.Combobox(r0, textvariable=self.current_profile_name, state="readonly", width=15)
         self.cb_profile.pack(side='left', padx=5)
@@ -421,8 +463,9 @@ class DRCStudio:
         ttk.Button(r0, text="➕ New", command=self.create_profile).pack(side='left', padx=2)
         ttk.Button(r0, text="🗑️ Delete", command=self.delete_profile).pack(side='left', padx=2)
 
-        # 1. Benchmark
-        bf = ttk.LabelFrame(main, text=" 1. Benchmark ", padding=10); bf.pack(fill='x', pady=5)
+        # Benchmark
+        bf = ttk.LabelFrame(self.tab_setup, text=" 1. Benchmark Selection ", padding=10)
+        bf.pack(fill='x', pady=5)
         r1 = ttk.Frame(bf); r1.pack(fill='x')
         self.var_root = tk.StringVar(value=str(DEFAULT_BENCHMARK_ROOT))
         ttk.Entry(r1, textvariable=self.var_root).pack(side='left', fill='x', expand=True)
@@ -435,8 +478,9 @@ class DRCStudio:
         self.cb_inst = ttk.Combobox(r2, textvariable=self.var_inst, state="readonly", width=25)
         self.cb_inst.pack(side='left', fill='x', expand=True, padx=5)
 
-        # 2. General Settings
-        gf = ttk.LabelFrame(main, text=" 2. Simulation Settings ", padding=10); gf.pack(fill='x', pady=5)
+        # General Settings
+        gf = ttk.LabelFrame(self.tab_setup, text=" 2. Basic Settings ", padding=10)
+        gf.pack(fill='x', pady=5)
         
         ttk.Label(gf, text="Cycles:").pack(side='left')
         self.var_cycles = tk.IntVar(value=100)
@@ -450,9 +494,11 @@ class DRCStudio:
         self.var_seed = tk.StringVar(value="NEH")
         ttk.Combobox(gf, textvariable=self.var_seed, values=["NEH", "RANDOM"], width=8).pack(side='left', padx=5)
 
-        # 3. Faces
-        ff = ttk.LabelFrame(main, text=" 3. Face Config ", padding=5); ff.pack(fill='both', expand=True, pady=5)
+    def _build_faces_tab(self):
+        ff = ttk.LabelFrame(self.tab_faces, text=" Face Configuration Grid ", padding=5)
+        ff.pack(fill='both', expand=True, pady=5)
         ff.columnconfigure((0,1,2), weight=1); ff.rowconfigure((0,1), weight=1)
+        
         faces_layout = [
             ('FRONT', 0, 0, '#ffcccc'), ('BACK', 0, 1, '#ffcc99'), ('UP', 0, 2, '#ffffcc'),
             ('DOWN',  1, 0, '#ccffcc'), ('LEFT', 1, 1, '#ccffff'), ('RIGHT',1, 2, '#e6ccff')
@@ -471,34 +517,35 @@ class DRCStudio:
             cb.bind("<<ComboboxSelected>>", lambda e, n=name: self.refresh_params_ui(n))
             self.refresh_params_ui(name)
 
-        # 4. Deep Architecture
-        adv = ttk.LabelFrame(main, text=" 4. Deep Architecture (Advanced) ", padding=10); adv.pack(fill='x', pady=5)
-        r1 = ttk.Frame(adv); r1.pack(fill='x', pady=2)
-        ttk.Label(r1, text="Doomsday Trigger (Cycles):").pack(side='left')
+    def _build_logic_tab(self):
+        adv = ttk.LabelFrame(self.tab_logic, text=" Advanced Architecture Parameters ", padding=15)
+        adv.pack(fill='x', pady=5)
+        
+        # Doomsday
+        r1 = ttk.Frame(adv); r1.pack(fill='x', pady=5)
+        ttk.Label(r1, text="Doomsday Trigger (Cycles):", width=25, anchor='e').pack(side='left')
         self.var_doom = tk.IntVar(value=100)
-        ttk.Spinbox(r1, textvariable=self.var_doom, from_=50, to=5000, width=5).pack(side='left', padx=5)
-        ttk.Label(r1, text="Shadow Cap:").pack(side='left', padx=(15,0))
+        ttk.Spinbox(r1, textvariable=self.var_doom, from_=50, to=5000, width=8).pack(side='left', padx=10)
+        ttk.Label(r1, text="(Seismic Protocol reset threshold)").pack(side='left', padx=5)
+
+        # Shadow Cap
+        r2 = ttk.Frame(adv); r2.pack(fill='x', pady=5)
+        ttk.Label(r2, text="Shadow Memory Cap:", width=25, anchor='e').pack(side='left')
         self.var_shadow = tk.IntVar(value=200)
-        ttk.Spinbox(r1, textvariable=self.var_shadow, from_=50, to=5000, width=5).pack(side='left', padx=5)
-        r2 = ttk.Frame(adv); r2.pack(fill='x', pady=2)
-        ttk.Label(r2, text="Diversity Thresh (0-1):").pack(side='left')
+        ttk.Spinbox(r2, textvariable=self.var_shadow, from_=50, to=5000, width=8).pack(side='left', padx=10)
+        ttk.Label(r2, text="(Max individuals in history)").pack(side='left', padx=5)
+
+        # Diversity
+        r3 = ttk.Frame(adv); r3.pack(fill='x', pady=5)
+        ttk.Label(r3, text="Diversity Threshold:", width=25, anchor='e').pack(side='left')
         self.var_div = tk.DoubleVar(value=0.4)
-        ttk.Spinbox(r2, textvariable=self.var_div, from_=0.1, to=1.0, increment=0.1, format="%.2f", width=5).pack(side='left', padx=5)
-
-        # 5. Action Buttons (RUN / STOP)
-        act_frame = ttk.Frame(main); act_frame.pack(fill='x', pady=5)
+        ttk.Spinbox(r3, textvariable=self.var_div, from_=0.1, to=1.0, increment=0.1, format="%.2f", width=8).pack(side='left', padx=10)
+        ttk.Label(r3, text="(0.0 - 1.0)").pack(side='left', padx=5)
         
-        self.btn_run = ttk.Button(act_frame, text="▶ CALCULATE (RUN)", style="Big.TButton", command=self.start_calc)
-        self.btn_run.pack(side='left', fill='x', expand=True, ipady=5, padx=(0, 2))
-        
-        self.btn_stop = ttk.Button(act_frame, text="⏹ STOP (ESC)", command=self.stop_benchmark, state='disabled')
-        self.btn_stop.pack(side='left', fill='x', ipady=5, padx=(2, 0))
-
-        self.btn_replay = ttk.Button(main, text="👁 WATCH REPLAY (LOAD)", command=self.load_replay)
-        self.btn_replay.pack(fill='x', pady=5)
-
-        # Bind ESC key to stop
-        self.root.bind('<Escape>', lambda e: self.stop_benchmark())
+        # Note
+        note = ttk.Label(self.tab_logic, text="\nNote: Logic gating parameters (Osmosis=5, Shadow=10, Rotation=20) are currently enforced by the Core Engine.", 
+                         font=("Segoe UI", 8, "italic"), foreground="gray")
+        note.pack(pady=10)
 
     def start_calc(self):
         size = self.var_size.get(); inst = self.var_inst.get()
@@ -529,14 +576,6 @@ class DRCStudio:
         config = self.get_ui_config()
         threading.Thread(target=self._run_thread, args=(str(f_path), config, run_name), daemon=True).start()
 
-    def stop_benchmark(self):
-        """Triggers the engine to stop gracefully after the current cycle."""
-        if self.engine:
-            print("\n[USER] Stop requested... waiting for cycle to finish.")
-            self.engine.stop_flag = True
-            # Button feedback
-            self.btn_stop.config(text="Stopping...", state='disabled')
-
     def _run_thread(self, f_path, config, run_name):
         try:
             self.engine.log_callback = print
@@ -545,14 +584,22 @@ class DRCStudio:
         except Exception as e:
             self.queue.put(f"ERROR: {str(e)}")
         finally:
-            # Reset UI via queue or invoke
             self.root.after(0, self.reset_ui_state)
 
     def reset_ui_state(self):
         """Called when thread finishes or crashes."""
         self.btn_run.config(state='normal')
         self.btn_stop.config(text="⏹ STOP (ESC)", state='disabled')
+        # Reset engine flag in case it's stuck
         self.engine.stop_flag = False
+        
+    def stop_benchmark(self):
+        """Triggers the engine to stop gracefully after the current cycle."""
+        if self.engine:
+            print("\n[USER] Stop requested... waiting for cycle to finish.")
+            self.engine.stop_flag = True
+            # Button feedback
+            self.btn_stop.config(text="Stopping...", state='disabled')
 
     def load_replay(self):
         f = filedialog.askopenfilename(filetypes=[("JSON Result", "*.json")])

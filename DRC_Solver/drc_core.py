@@ -17,7 +17,8 @@ from drc_heuristics import (
 class Cubie:
     def __init__(self, x, y, z, active_cap=20, shadow_cap=200, diversity_threshold=0.4):
         self.pos = (x, y, z)
-        # Identify Role
+        
+        # 1. DETERMINE TYPE (Center/Edge/Corner)
         conn_degree = sum(1 for c in [x, y, z] if c != 1)
         if conn_degree == 1: self.role = "CENTER"
         elif conn_degree == 2: self.role = "EDGE"
@@ -27,13 +28,13 @@ class Cubie:
         self.diversity_threshold = diversity_threshold
         self.stagnation_counter = 0
         self.last_best_fitness = float('inf')
-        self.membrane_state = "RIGID" # RIGID vs SHATTERED
+        self.membrane_state = "RIGID" 
 
     def wrap_up_cycle(self) -> str:
         """
         The Escalation Ladder:
-        1. Stuck? -> Shatter Membrane (Listen to neighbors)
-        2. Still Stuck? -> Shadow Injection (Remember history)
+        1. Stuck? -> Shatter Membrane (Osmosis)
+        2. Still Stuck? -> Shadow Injection (Memory)
         3. Inbred? -> Shadow Injection (Immediate)
         4. Center Stuck? -> Request Rotation
         """
@@ -42,34 +43,34 @@ class Cubie:
         
         current_fit = current_best.fitness
 
-        # 1. UPDATE STAGNATION
+        # Update Stagnation
         if current_fit < self.last_best_fitness:
             self.last_best_fitness = current_fit
             self.stagnation_counter = 0 
         else:
             self.stagnation_counter += 1
 
-        # 2. CHECK UNIQUENESS (Health)
+        # Check Health (Inbreeding)
         diversity = self.stack.get_diversity_score()
         is_inbred = diversity < self.diversity_threshold
 
-        # --- ESCALATION LEVEL 1: MEMBRANE SHATTER ---
-        # Trigger if: Stuck for 5+ cycles OR Inbred
+        # LEVEL 1: MEMBRANE SHATTER
+        # Trigger: Stuck for 5+ cycles OR Inbred
         if (self.stagnation_counter >= 5) or is_inbred:
             self.membrane_state = "SHATTERED"
         else:
             self.membrane_state = "RIGID"
 
-        # --- ESCALATION LEVEL 2: SHADOW INJECTION ---
-        # Trigger if: Stuck for 10+ cycles OR Inbred
-        if (self.stagnation_counter >= 10) or is_inbred:
+        # LEVEL 2: SHADOW INJECTION
+        # Trigger: EXACTLY at cycle 10 (Once) OR if Inbred
+        if (self.stagnation_counter == 10) or is_inbred:
             veterans = self.stack.get_diverse_sample(size=5)
             if veterans:
                 self.stack.merge(veterans)
-                self.stagnation_counter = max(0, self.stagnation_counter - 2)
+                # Note: No decrement here. We let it climb to 20.
 
-        # --- ESCALATION LEVEL 3: ROTATION REQUEST ---
-        # Only Centers can request movement
+        # LEVEL 3: ROTATION REQUEST (Centers Only)
+        # Trigger: Stuck for 20+ cycles
         if self.role == "CENTER" and self.stagnation_counter >= 20:
             return "REQUEST_ROTATION"
         
@@ -77,14 +78,13 @@ class Cubie:
 
     def interact(self, migrant: Individual):
         """
-        The Membrane Protocol:
-        Decides whether to accept a migrant based on current state.
+        Membrane Protocol: 
+        Accepts foreign solutions only if the membrane is 'SHATTERED'.
+        Otherwise, archives them directly to the Shadow Layer.
         """
         if self.membrane_state == "SHATTERED":
-            # Open borders: Compete directly in Active Layer
             self.stack.add(migrant)
         else:
-            # Rigid borders: Archive to Shadow Layer directly
             self.stack._add_to_shadow(migrant)
 
 
@@ -96,7 +96,7 @@ class RubiksCubeSolver:
     def __init__(self, instance: JSSPInstance, face_config: Dict, config: Dict = None, seed_method="NEH", active_cap=20, threads=8):
         self.instance = instance
         self.face_config = face_config
-        self.config = config if config else {} # Configuration dict from GUI
+        self.config = config if config else {}
         self.grid = {}
         self.face_map = {
             (1, 1, 0): 'FRONT', (1, 1, 2): 'BACK',
@@ -104,12 +104,11 @@ class RubiksCubeSolver:
             (0, 1, 1): 'LEFT',  (2, 1, 1): 'RIGHT'
         }
         
-        # EXTRACT DYNAMIC SETTINGS FROM GUI CONFIG
+        # Unpack Advanced Configs
         self.cataclysm_trigger = int(self.config.get("cataclysm_trigger", 100))
         self.diversity_threshold = float(self.config.get("diversity_threshold", 0.4))
         self.shadow_cap = int(self.config.get("shadow_cap", 200))
         
-        # DOOMSDAY CLOCK
         self.global_stagnation = 0
         self.best_observed_global = float('inf')
         
@@ -117,7 +116,7 @@ class RubiksCubeSolver:
         self.solvers = {}
         registry = get_heuristic_metadata()
 
-        # Initialize Solvers
+        # Init Solvers
         for face, cfg in self.face_config.items():
             s_name = cfg.get("solver", "GASolver")
             s_params = cfg.get("params", {})
@@ -139,7 +138,6 @@ class RubiksCubeSolver:
             for y in range(3):
                 for z in range(3):
                     if x==1 and y==1 and z==1: continue
-                    # Pass the dynamic settings to the Cubie
                     self.grid[(x,y,z)] = Cubie(
                         x, y, z, 
                         active_cap=cap, 
@@ -150,7 +148,6 @@ class RubiksCubeSolver:
     def _seed_grid(self, method):
         jobs = self.instance.job_ids
         neh_ind = None
-        
         if method == "NEH":
             sorted_jobs = sorted(jobs, key=lambda j: sum(self.instance.jobs[j]), reverse=True)
             neh_seq = [sorted_jobs[0]]
@@ -166,7 +163,6 @@ class RubiksCubeSolver:
         for cubie in self.grid.values():
             if neh_ind: 
                 cubie.stack.add(copy.deepcopy(neh_ind))
-            
             while len(cubie.stack.active_layer) < cubie.stack.active_cap:
                 s = list(jobs)
                 random.shuffle(s)
@@ -195,7 +191,7 @@ class RubiksCubeSolver:
         return neighbors
 
     def _perform_osmosis(self):
-        """BI-DIRECTIONAL OSMOSIS"""
+        """Diffusive Osmosis: High Fitness -> Low Fitness."""
         for pos, cubie in self.grid.items():
             my_elite = cubie.stack.get_best()
             if not my_elite: continue
@@ -206,12 +202,13 @@ class RubiksCubeSolver:
                 n_best = neighbor.stack.get_best()
                 n_fitness = n_best.fitness if n_best else float('inf')
                 
+                # Gradient: I teach you if I am smarter
                 if my_elite.fitness < n_fitness:
                     migrant = copy.deepcopy(my_elite)
                     neighbor.interact(migrant)
 
     def _trigger_cataclysm(self):
-        """SEISMIC PROTOCOL"""
+        """Seismic Protocol."""
         print(" [!] SEISMIC EVENT: DOOMSDAY CLOCK EXPIRED")
         self.global_stagnation = 0
         job_ids = self.instance.job_ids
@@ -239,18 +236,26 @@ class RubiksCubeSolver:
             cubie.stagnation_counter = 0
 
     def _evolve_cubie(self, args):
+        """
+        THE PIPELINE WORKER.
+        Executes solvers sequentially based on geometry.
+        """
         pos, cubie, budget = args
         faces = self.get_touching_faces(pos)
         if not faces: return []
 
         tick_budget = max(10, budget // len(faces))
+        
+        # Start with current population
         current_pipeline_pop = [copy.deepcopy(ind) for ind in cubie.stack.active_layer]
         
+        # [PIPELINE EXECUTION]
         for face in faces:
             if face in self.solvers:
                 solver = self.solvers[face]
                 if len(current_pipeline_pop) < 4:
                     current_pipeline_pop = self._ensure_diversity(current_pipeline_pop, target_size=5)
+                
                 current_pipeline_pop = solver.evolve(current_pipeline_pop, self.instance, tick_budget)
 
         return current_pipeline_pop
@@ -270,7 +275,7 @@ class RubiksCubeSolver:
         rotation_triggered = False
         cataclysm_triggered = False
 
-        # 1. EXECUTE TICKS
+        # 1. PARALLEL EVOLUTION (Run the Pipelines)
         tasks = [(pos, cubie, budget_per_cubie) for pos, cubie in self.grid.items()]
         results = list(self.executor.map(self._evolve_cubie, tasks))
         
@@ -298,12 +303,11 @@ class RubiksCubeSolver:
         else:
             self.global_stagnation += 1
 
-        # Use the dynamic Cataclysm Trigger from config
         if self.global_stagnation >= self.cataclysm_trigger:
             self._trigger_cataclysm()
             cataclysm_triggered = True
 
-        # 4. STATISTICS
+        # 4. STATS & REQUESTS
         requests = []
         grid_snapshot = {}
         total_fit = 0
@@ -333,13 +337,19 @@ class RubiksCubeSolver:
         global_avg = total_fit / total_cnt if total_cnt > 0 else 0
 
         # 5. DYNAMIC TOPOLOGY
-        if requests and not cataclysm_triggered:
+        if not cataclysm_triggered:
+            # Priority A: Random Entropy (10% chance)
             if random.random() < 0.10:
                 centers = [p for p, c in self.grid.items() if c.role == "CENTER"]
-                self._rotate_face(random.choice(centers))
+                target = random.choice(centers)
+                print(f" [!] ENTROPY ROTATION TRIGGERED: {self.face_map.get(target)}")
+                self._rotate_face(target)
                 rotation_triggered = True
-            else:
+            
+            # Priority B: Strategic Request
+            elif requests:
                 center = random.choice(requests)
+                print(f" [!] STRATEGIC ROTATION REQUESTED: {self.face_map.get(center)}")
                 self._rotate_face(center)
                 rotation_triggered = True
 
@@ -359,7 +369,7 @@ class RubiksCubeSolver:
         center_cubie = self.grid[center_pos]
         center_elite = center_cubie.stack.get_best()
         
-        # 1. Harvest Phase (Bi-Directional)
+        # 1. Harvest (Parts -> Center)
         harvest = []
         for pos in on_face_pos:
             if pos != center_pos:
@@ -367,7 +377,7 @@ class RubiksCubeSolver:
                 if le: harvest.append(copy.deepcopy(le))
         if harvest: center_cubie.stack.merge(harvest)
 
-        # 2. Viral Phase & Move
+        # 2. Viral Infection & Move
         new_grid_map = {}
         cx, cy, cz = center_pos
         direction = 1 if random.random() < 0.5 else -1
@@ -380,6 +390,7 @@ class RubiksCubeSolver:
             if center_elite and pos != center_pos:
                 cubie.stack.merge([copy.deepcopy(center_elite)])
 
+            # Rotation Math
             lx, ly, lz = x - cx, y - cy, z - cz
             if face_name in ['FRONT', 'BACK']:
                 nx, ny = (-ly * direction, lx * direction)

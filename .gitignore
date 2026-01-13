@@ -58,3 +58,9 @@ Thumbs.db
 # Logs
 # =========================
 *.log
+
+
+# =========================
+# Generated results
+# =========================
+DRC_Solver/Results/

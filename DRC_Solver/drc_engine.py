@@ -110,7 +110,7 @@ class DRCEngine:
                 rotation_occured = results["rotation"]
                 snapshot = results["grid_snapshot"]
                 
-                # [NEW] Extract Telemetry
+                # Extract Telemetry
                 telemetry = results.get("telemetry", {})
                 osmosis_evts = results.get("osmosis_count", 0)
                 
@@ -146,7 +146,7 @@ class DRCEngine:
                 # Primary Log Line
                 self.log(f"Cycle {cycle:03d} | Best: {int(current_best)} | Avg: {current_avg:.1f} | Gap: {gap_str} | Div: {global_div:.2f} | Time: {cycle_duration:.2f}s")
                 
-                # [NEW] Secondary Deep Logic Status Line
+                # Secondary Deep Logic Status Line
                 membranes = telemetry.get('shattered', 0)
                 digesting = telemetry.get('digesting', 0)
                 shadows = telemetry.get('shadow_injects', 0)
@@ -155,6 +155,7 @@ class DRCEngine:
                 if rotation_occured:
                      self.log("     >>> [!] Face Rotation / Seismic Event")
 
+                # [FIX] Save Telemetry to JSON Trajectory
                 trajectory.append({
                     "cycle": cycle,
                     "makespan": current_best,
@@ -162,7 +163,9 @@ class DRCEngine:
                     "snapshot": clean_snapshot,
                     "timestamp": round(time.time() - start_time, 2),
                     "rotation": rotation_occured,
-                    "global_div": global_div
+                    "global_div": global_div,
+                    "telemetry": telemetry,       # Saved here
+                    "osmosis_events": osmosis_evts # Saved here
                 })
 
         except KeyboardInterrupt:

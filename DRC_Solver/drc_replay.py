@@ -115,6 +115,16 @@ class ReplayWindow(tk.Toplevel):
             div_score = point.get('global_div', 0.0)
             msgs.append(f"Cycle {cycle:03d} | Best: {int(mksp)} | Avg: {avg:.1f} | Gap: {gap_str} | Div: {div_score:.2f} | Time: {dt:.2f}s")
             
+            # [FIX] Reconstruct Deep Logic Line from JSON
+            telemetry = point.get('telemetry')
+            osmosis_evts = point.get('osmosis_events', 0)
+            
+            if telemetry:
+                mem = telemetry.get('shattered', 0)
+                dig = telemetry.get('digesting', 0)
+                sha = telemetry.get('shadow_injects', 0)
+                msgs.append(f"   > [DEEP LOGIC] Membranes Open: {mem:<2} | Digesting: {dig:<2} | Osmosis Events: {osmosis_evts:<2} | Shadow Injects: {sha}")
+            
             if rot:
                 msgs.append("     >>> [!] Face Rotation / Seismic Event")
             logs[cycle] = msgs

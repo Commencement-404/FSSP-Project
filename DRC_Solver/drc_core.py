@@ -42,12 +42,12 @@ class Cubie:
         # [!] ASYNCHRONOUS GATING LOGIC
         self.digestion_timer = 0
         
-        # [NEW] Event Telemetry for Terminal
+        # Event Telemetry
         self.last_events = []
 
     def wrap_up_cycle(self) -> str:
         """The Escalation Ladder (Dynamic)"""
-        self.last_events = [] # Reset events for this cycle
+        self.last_events = [] 
         
         # 1. Update Internal Clock
         if self.digestion_timer > 0:
@@ -215,7 +215,10 @@ class RubiksCubeSolver:
         return neighbors
 
     def _perform_osmosis(self):
-        """Diffusive Osmosis with Success Tracking."""
+        """
+        Diffusive Osmosis with Deadlock Breaking.
+        If fitness is equal (Stalemate), we force a mutation to bypass Uniqueness checks.
+        """
         success_count = 0
         for pos, cubie in self.grid.items():
             my_elite = cubie.stack.get_best()
@@ -227,11 +230,32 @@ class RubiksCubeSolver:
                 n_best = neighbor.stack.get_best()
                 n_fitness = n_best.fitness if n_best else float('inf')
                 
-                if my_elite.fitness < n_fitness:
+                # Condition 1: Strict Improvement
+                is_better = my_elite.fitness < n_fitness
+                
+                # Condition 2: Lateral Transfer (Deadlock Breaker)
+                # If we are equal and neighbor is receptive, mutate and send to force diversity
+                is_equal = (my_elite.fitness == n_fitness) and (neighbor.membrane_state == "SHATTERED")
+                do_lateral = is_equal and (random.random() < 0.5)
+
+                migrant = None
+                
+                if is_better:
                     migrant = copy.deepcopy(my_elite)
-                    # Interact now returns True if accepted
+                elif do_lateral:
+                    # MUTATE to ensure it passes 'Library of Babel' uniqueness check
+                    migrant = copy.deepcopy(my_elite)
+                    seq = migrant.sequence
+                    if len(seq) > 2:
+                        idx1, idx2 = random.sample(range(len(seq)), 2)
+                        seq[idx1], seq[idx2] = seq[idx2], seq[idx1]
+                        migrant.fitness = self.instance.calculate_makespan(seq)
+
+                if migrant:
+                    # interact returns True if added (Digestion Timer triggered)
                     if neighbor.interact(migrant):
                         success_count += 1
+                        
         return success_count
 
     def _trigger_cataclysm(self):
@@ -304,7 +328,7 @@ class RubiksCubeSolver:
             if results[i]: 
                 cubie.stack.merge(results[i])
 
-        # 2. OSMOSIS (Now returns count)
+        # 2. OSMOSIS
         osmosis_count = self._perform_osmosis()
 
         # 3. GLOBAL MONITORING & TELEMETRY
@@ -313,7 +337,6 @@ class RubiksCubeSolver:
         all_hashes = set()
         total_pop_count = 0
         
-        # [NEW] Deep Logic Stats
         telemetry = {
             "shattered": 0,
             "digesting": 0,
@@ -327,7 +350,6 @@ class RubiksCubeSolver:
         total_cnt = 0
 
         for pos, cubie in self.grid.items():
-            # Collect Stats Before Wrapping Up
             if cubie.membrane_state == "SHATTERED": telemetry["shattered"] += 1
             if cubie.digestion_timer > 0: telemetry["digesting"] += 1
             
@@ -363,9 +385,9 @@ class RubiksCubeSolver:
                     "solvers": active_algos
                 }
 
-            # Wrap Up & Check Events
             status = cubie.wrap_up_cycle()
             if "SHADOW_INJECT" in cubie.last_events: telemetry["shadow_injects"] += 1
+            if "MEMBRANE_SHATTER" in cubie.last_events: pass 
             
             if status == "REQUEST_ROTATION":
                 requests.append(pos)
@@ -405,7 +427,6 @@ class RubiksCubeSolver:
             "global_div": global_div_score,
             "rotation": rotation_triggered or cataclysm_triggered,
             "grid_snapshot": grid_snapshot,
-            # [NEW] Return Telemetry
             "telemetry": telemetry,
             "osmosis_count": osmosis_count
         }

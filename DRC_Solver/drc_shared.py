@@ -99,46 +99,82 @@ class Individual:
 class PopulationStack:
     """
     Manages the active and archive (shadow) populations.
-    Moved to Shared to prevent circular imports.
+    Implements Strict Uniqueness (Library of Babel).
     """
     def __init__(self, active_cap=20, shadow_cap=200):
         self.active_layer: List[Individual] = []
         self.shadow_layer: List[Individual] = []
         self.active_cap = active_cap
         self.shadow_cap = shadow_cap
+        
+        # [!] STRICT UNIQUENESS: O(1) Lookup for duplicate detection
+        self.shadow_hashes = set()
+
+    def get_diversity_score(self):
+        """Returns the ratio of unique individuals in the Active Layer (0.0 to 1.0)."""
+        if not self.active_layer: return 0.0
+        unique_hashes = set(tuple(ind.sequence) for ind in self.active_layer)
+        return len(unique_hashes) / len(self.active_layer)
 
     def add(self, individual: Individual):
-        self.merge([individual])
+        """Smart Add: Tries Active Layer first, spills to Shadow if full."""
+        # 1. Try Active Layer
+        if len(self.active_layer) < self.active_cap:
+            self.active_layer.append(individual)
+        else:
+            # Active is full. Compare with worst.
+            self.active_layer.sort(key=lambda x: x.fitness)
+            worst_active = self.active_layer[-1]
+            
+            if individual.fitness < worst_active.fitness:
+                # New guy is elite. Swap him in.
+                evicted = self.active_layer.pop()
+                self.active_layer.append(individual)
+                self._add_to_shadow(evicted) # Demote old guy to Shadow
+            else:
+                # New guy is weak. Archive directly.
+                self._add_to_shadow(individual)
 
     def merge(self, incoming: List[Individual]):
-        combined = self.active_layer + incoming
-        combined.sort()
-
-        new_active = []
-        seen_seqs = set()
-
-        for ind in combined:
-            seq_tuple = tuple(ind.sequence)
-            if seq_tuple not in seen_seqs:
-                if len(new_active) < self.active_cap:
-                    new_active.append(ind)
-                    seen_seqs.add(seq_tuple)
-                else:
-                    self._add_to_shadow(ind)
-            else:
-                self._add_to_shadow(ind)
-
-        self.active_layer = new_active
+        """Bulk merge."""
+        for ind in incoming:
+            self.add(ind)
 
     def _add_to_shadow(self, ind: Individual):
+        """
+        STRICT UNIQUENESS: Only add to shadow if not a clone.
+        """
+        seq_hash = tuple(ind.sequence)
+        
+        # 1. Check Duplicates (Library of Babel)
+        if seq_hash in self.shadow_hashes:
+            return # REJECT CLONE
+
         self.shadow_layer.append(ind)
+        self.shadow_hashes.add(seq_hash)
+        
+        # 2. FIFO Cap Management
         if len(self.shadow_layer) > self.shadow_cap:
-            self.shadow_layer.pop(random.randint(0, len(self.shadow_layer)-1))
+            removed = self.shadow_layer.pop(0) # Remove oldest
+            try:
+                self.shadow_hashes.remove(tuple(removed.sequence))
+            except KeyError:
+                pass
 
     def get_best(self) -> Optional[Individual]:
-        return self.active_layer[0] if self.active_layer else None
+        if not self.active_layer: return None
+        return min(self.active_layer, key=lambda x: x.fitness)
 
     def get_diverse_sample(self, size=3) -> List[Individual]:
+        """Retrieves 'Veterans' for Shadow Injection."""
         if not self.shadow_layer: return []
         k = min(len(self.shadow_layer), size)
         return [copy.deepcopy(ind) for ind in random.sample(self.shadow_layer, k)]
+    
+    def clear_active(self):
+        self.active_layer = []
+
+    def clear_all(self):
+        self.active_layer = []
+        self.shadow_layer = []
+        self.shadow_hashes = set()

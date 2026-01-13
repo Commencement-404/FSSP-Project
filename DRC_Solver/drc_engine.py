@@ -20,12 +20,10 @@ class DRCEngine:
     Orchestrates the execution of the Deep Rubik's Cube Solver.
     """
     def __init__(self, log_callback: Optional[Callable[[str], None]] = None):
-        # If no callback provided, default to standard print
         self.log_callback = log_callback if log_callback else print
         self.stop_flag = False
 
     def log(self, msg: str):
-        """Central logging: sends to callback AND stdout."""
         print(msg)
         if self.log_callback != print:
             self.log_callback(msg)
@@ -35,14 +33,11 @@ class DRCEngine:
                             config: Dict, 
                             output_dir: Optional[str] = None,
                             custom_run_name: Optional[str] = None):
-        """
-        Runs the solver on a single benchmark file.
-        """
+        
         self.stop_flag = False
         file_path = Path(file_path)
         instance_name = file_path.stem
         
-        # Determine Run Name immediately
         if custom_run_name:
             run_id = custom_run_name
         else:
@@ -53,7 +48,6 @@ class DRCEngine:
         try:
             if not file_path.exists():
                 raise FileNotFoundError(f"Benchmark file does not exist: {file_path}")
-                
             instance = core.JSSPInstance.from_taillard_file(str(file_path))
         except Exception as e:
             self.log(f"[CRITICAL ERROR] Failed to load instance: {e}")
@@ -65,27 +59,19 @@ class DRCEngine:
         seed_method = config.get("seed_method", "NEH")
         face_config = config.get("faces", {})
         
-        # --- PRINT HEADER ---
         self.log("-" * 65)
         self.log(f"DEEP RUBIK SOLVER | Running: {file_path.name}")
         self.log(f"Size: {instance.num_jobs}x{instance.num_machines} | Target (Taillard UB): {instance.target_makespan}")
         self.log(f"Cores: 8 | Seeding: {seed_method}")
         self.log(f"Budget: {budget_per_cycle} | Cycles: {max_cycles}")
-        self.log("")
-        self.log("-" * 20 + " FACE CONFIGURATION " + "-" * 25)
-        
-        face_order = ["FRONT", "BACK", "UP", "DOWN", "LEFT", "RIGHT"]
-        for i, face in enumerate(face_order):
-            cfg = face_config.get(face, {})
-            algo = cfg.get("solver", "N/A").replace("Solver", "") 
-            self.log(f"[{face:<5}] Algo: {algo:<12} | Priority: {i+1}")
-        self.log("-" * 65)
         self.log("") 
 
         try:
+            # [CRITICAL UPDATE] Passing the full config dictionary
             solver = core.RubiksCubeSolver(
                 instance=instance,
                 face_config=face_config,
+                config=config,           
                 seed_method=seed_method,
                 active_cap=20,  
                 threads=8       
@@ -118,7 +104,6 @@ class DRCEngine:
             
             clean_snapshot = {str(k): v for k, v in snapshot.items()}
 
-            gap = 0.0
             gap_str = "N/A"
             if instance.target_makespan > 0:
                 gap = ((current_best - instance.target_makespan) / instance.target_makespan) * 100
@@ -145,7 +130,7 @@ class DRCEngine:
             self.log(f"Cycle {cycle:03d} | Best: {int(current_best)} | Avg: {current_avg:.1f} | Gap: {gap_str} | Time: {cycle_duration:.2f}s")
 
             if rotation_occured:
-                 self.log("     >>> [!] Face Rotation Triggered")
+                 self.log("     >>> [!] Face Rotation / Seismic Event")
 
             trajectory.append({
                 "cycle": cycle,
@@ -158,7 +143,7 @@ class DRCEngine:
 
         total_time = time.time() - start_time
         
-        # 4. REPORT & SAVE (Updated Format)
+        # 4. REPORT & SAVE
         gap_final = 0.0
         if instance.target_makespan > 0:
             gap_final = ((best_makespan - instance.target_makespan) / instance.target_makespan) * 100
@@ -196,16 +181,13 @@ class DRCEngine:
     def _save_results(self, folder, name, data):
         if not folder: 
             folder = RESULTS_BASE
-        
         out_path = Path(folder)
         try:
             out_path.mkdir(parents=True, exist_ok=True)
             filename = name if name.endswith(".json") else f"{name}.json"
             full_path = out_path / filename
-            
             with open(full_path, 'w') as f:
                 json.dump(data, f, indent=4)
-                
             self.log(f"\nRESULTS SAVED: {full_path}")
         except Exception as e:
             self.log(f"[CRITICAL ERROR] Could not save JSON: {e}")

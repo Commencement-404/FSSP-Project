@@ -67,7 +67,6 @@ class DRCEngine:
         self.log("") 
 
         try:
-            # Passing the full config dictionary
             solver = core.RubiksCubeSolver(
                 instance=instance,
                 face_config=face_config,
@@ -86,15 +85,14 @@ class DRCEngine:
         best_sequence = []
         trajectory = [] 
         
-        try:
+        try: # [UPDATE] Catch Keyboard Interrupt
             for cycle in range(1, max_cycles + 1):
-                time.sleep(0.005) # GIL Yield
-
-                if self.stop_flag:
-                    self.log("\n[STOP] Force Stop triggered by user. Finalizing current results...")
-                    break
-
                 cycle_start = time.time()
+                
+                # [UPDATE] Check Stop Flag
+                if self.stop_flag:
+                    self.log("[STOP] User aborted execution via GUI.")
+                    break
 
                 # --- RUN CYCLE ---
                 results = solver.run_cycle(budget_per_cubie=budget_per_cycle)
@@ -103,12 +101,9 @@ class DRCEngine:
                 current_best = results["global_best"]
                 current_avg = results.get("global_avg", current_best)
                 current_seq = results["global_seq"]
-                rotation_reason = results.get("rotation_reason") 
+                global_div = results.get("global_div", 0.0)
+                rotation_occured = results["rotation"]
                 snapshot = results["grid_snapshot"]
-                
-                # [NEW METRICS]
-                avg_div = results.get("avg_diversity", 0.0)
-                cubie_events = results.get("cubie_events", [])
                 
                 clean_snapshot = {str(k): v for k, v in snapshot.items()}
 
@@ -117,66 +112,48 @@ class DRCEngine:
                     gap = ((current_best - instance.target_makespan) / instance.target_makespan) * 100
                     gap_str = f"+{gap:.2f}%"
 
-                traj_point = {
-                    "cycle": cycle,
-                    "makespan": current_best,
-                    "avg": current_avg,
-                    "avg_diversity": avg_div,     # Save
-                    "cubie_events": cubie_events, # Save
-                    "snapshot": clean_snapshot,
-                    "timestamp": round(time.time() - start_time, 2),
-                    "rotation": bool(rotation_reason),
-                    "rotation_reason": rotation_reason, 
-                    "new_best": False,
-                    "origin_info": None
-                }
-
                 if current_best < best_makespan:
                     best_makespan = current_best
                     best_sequence = list(current_seq)
                     
-                    origin_cubie_pos_str = "Unknown"
-                    active_algos = []
+                    origin_cubie = "Unknown"
+                    active_solvers = "Unknown"
                     
-                    for pos_str, info in clean_snapshot.items():
+                    for pos, info in clean_snapshot.items():
                         if info['fitness'] == best_makespan:
-                            origin_cubie_pos_str = pos_str
-                            try:
-                                raw_pos = eval(pos_str) 
-                                active_algos = solver.get_active_algorithms(raw_pos)
-                            except:
-                                active_algos = ["Unknown"]
+                            origin_cubie = pos
+                            active_solvers = info.get('solvers', ['Unknown'])
                             break
                     
-                    self.log("★" * 60)
+                    self.log("")
+                    self.log("★" * 58)
                     self.log(f" NEW GLOBAL BEST FOUND AT CYCLE {cycle}")
                     self.log(f" Makespan: {best_makespan}")
-                    self.log(f" Origin Cubie: {origin_cubie_pos_str}")
-                    self.log(f" Active Solvers: {active_algos}")
-                    self.log("★" * 60)
-                    
-                    traj_point["new_best"] = True
-                    traj_point["origin_info"] = {
-                        "pos": origin_cubie_pos_str,
-                        "solvers": active_algos
-                    }
+                    self.log(f" Origin Cubie: {origin_cubie}")
+                    self.log(f" Active Solvers: {active_solvers}")
+                    self.log("★" * 58)
+                    self.log("")
 
-                # [LOGGING] Included Div
-                self.log(f"Cycle {cycle:03d} | Best: {int(current_best)} | Gap: {gap_str} | Div: {avg_div:.2f} | Time: {cycle_duration:.2f}s")
-                
-                # [DETAILED EVENTS]
-                if cubie_events:
-                    for evt in cubie_events:
-                        self.log(f"   > {evt}")
+                self.log(f"Cycle {cycle:03d} | Best: {int(current_best)} | Avg: {current_avg:.1f} | Gap: {gap_str} | Div: {global_div:.2f} | Time: {cycle_duration:.2f}s")
 
-                if rotation_reason:
-                     self.log(f"   >>> [!] {rotation_reason}")
+                if rotation_occured:
+                     self.log("     >>> [!] Face Rotation / Seismic Event")
 
-                trajectory.append(traj_point)
-                
+                trajectory.append({
+                    "cycle": cycle,
+                    "makespan": current_best,
+                    "avg": current_avg,
+                    "snapshot": clean_snapshot,
+                    "timestamp": round(time.time() - start_time, 2),
+                    "rotation": rotation_occured,
+                    "global_div": global_div
+                })
+
         except KeyboardInterrupt:
-            self.log("\n[INTERRUPT] KeyboardInterrupt (Ctrl+C) detected! Saving current progress...")
-            self.stop_flag = True
+            self.log("\n[STOP] Execution Interrupted by User (Ctrl+C).")
+        
+        except Exception as e:
+            self.log(f"\n[CRITICAL ERROR] Runtime Crash: {e}")
 
         total_time = time.time() - start_time
         
@@ -187,7 +164,7 @@ class DRCEngine:
 
         self.log("")
         self.log("=" * 30)
-        self.log("FINAL RESULTS")
+        self.log("FINAL RESULTS (Saved)")
         self.log(f"Target: {instance.target_makespan}")
         self.log(f"Best Result: {best_makespan}")
         self.log(f"Gap = {gap_final:.2f}%")
@@ -202,8 +179,7 @@ class DRCEngine:
                 "run_id": run_id,
                 "date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                 "target_ub": instance.target_makespan,
-                "total_time": round(total_time, 4),
-                "stopped_early": self.stop_flag
+                "total_time": round(total_time, 4)
             },
             "config": config,
             "final_result": {

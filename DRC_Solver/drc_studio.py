@@ -10,7 +10,6 @@ import json
 import time
 import datetime
 import re
-import signal 
 from pathlib import Path
 
 # Import Architecture
@@ -18,14 +17,18 @@ import drc_core as core
 import drc_engine as engine
 
 # Go up two levels: DRC_Solver -> FSSP -> Benchmarks
+# Adjust this path if your folder structure is different
 DEFAULT_BENCHMARK_ROOT = Path(__file__).parent.parent / "Benchmarks" / "Taillard"
 PRESET_FILE = "drc_profiles.json"
 
+# ------------------------------------------------------------------
+# HELPER: NATURAL SORTING
+# ------------------------------------------------------------------
 def natural_keys(text):
     return [int(c) if c.isdigit() else c for c in re.split(r'(\d+)', text)]
 
 # ------------------------------------------------------------------
-# CLASS: REPLAY WINDOW 
+# CLASS: REPLAY / VISUALIZER WINDOW
 # ------------------------------------------------------------------
 class ReplayWindow(tk.Toplevel):
     def __init__(self, master, json_data):
@@ -68,9 +71,9 @@ class ReplayWindow(tk.Toplevel):
         cycles = self.config.get('max_cycles', 100)
         header.append(f"Budget: {budget} | Cycles: {cycles}")
         
-        deep = self.config.get('deep_architecture', {})
-        cataclysm = deep.get('level_4_seismic', 100)
-        diversity = deep.get('diversity_threshold', 0.4)
+        # Log Advanced Configs if present
+        cataclysm = self.config.get('cataclysm_trigger', 100)
+        diversity = self.config.get('diversity_threshold', 0.4)
         header.append(f"Doomsday: {cataclysm} | Diversity: {diversity}")
         
         header.append("")
@@ -85,6 +88,7 @@ class ReplayWindow(tk.Toplevel):
         header.append("")
         logs[0] = header
 
+        prev_best = float('inf')
         prev_time = 0.0
         last_cycle = 0
         
@@ -92,13 +96,8 @@ class ReplayWindow(tk.Toplevel):
             cycle = point['cycle']
             last_cycle = cycle
             mksp = point['makespan']
-            
-            # Retrieve new metrics
-            avg_div = point.get('avg_diversity', 0.0)
-            cubie_events = point.get('cubie_events', [])
-            
+            avg = point.get('avg', mksp)
             rot = point.get('rotation', False)
-            rot_reason = point.get('rotation_reason', None) 
             curr_time = point.get('timestamp', 0.0)
             dt = max(0.01, curr_time - prev_time)
             prev_time = curr_time
@@ -109,42 +108,40 @@ class ReplayWindow(tk.Toplevel):
                 gap = ((mksp - self.target_val) / self.target_val) * 100
                 gap_str = f"+{gap:.2f}%"
 
-            if point.get('new_best', False):
-                origin_info = point.get('origin_info', {})
-                pos = origin_info.get('pos', "Unknown")
-                algos = origin_info.get('solvers', [])
-                
-                msgs.append("★" * 60)
+            if mksp < prev_best:
+                snapshot = point.get('snapshot', {})
+                origin = "Unknown"
+                active_solvers = "Unknown"
+                for k, v in snapshot.items():
+                    if isinstance(v, dict) and v.get('fitness') == mksp:
+                        origin = k
+                        active_solvers = v.get('solvers', ['Unknown'])
+                        break
+                msgs.append("")
+                msgs.append("★" * 58)
                 msgs.append(f" NEW GLOBAL BEST FOUND AT CYCLE {cycle}")
                 msgs.append(f" Makespan: {mksp}")
-                msgs.append(f" Origin Cubie: {pos}")
-                msgs.append(f" Active Solvers: {algos}")
-                msgs.append("★" * 60)
+                msgs.append(f" Origin Cubie: {origin}")
+                msgs.append(f" Active Solvers: {active_solvers}")
+                msgs.append("★" * 58)
+                msgs.append("")
+                prev_best = mksp
             
-            # Log Line with Div
-            msgs.append(f"Cycle {cycle:03d} | Best: {int(mksp)} | Gap: {gap_str} | Div: {avg_div:.2f} | Time: {dt:.2f}s")
+            div_score = point.get('global_div', 0.0)
+            msgs.append(f"Cycle {cycle:03d} | Best: {int(mksp)} | Avg: {avg:.1f} | Gap: {gap_str} | Div: {div_score:.2f} | Time: {dt:.2f}s")
             
-            # Log Events
-            if cubie_events:
-                for evt in cubie_events:
-                    msgs.append(f"   > {evt}")
-
             if rot:
-                reason_str = rot_reason if rot_reason else "Face Rotation / Seismic Event"
-                msgs.append(f"   >>> [!] {reason_str}")
-                
+                msgs.append("     >>> [!] Face Rotation / Seismic Event")
             logs[cycle] = msgs
 
         final = self.data.get('final_result', {})
-        best_mksp = final.get('makespan', 0)
+        best_mksp = final.get('makespan', prev_best)
         best_seq = final.get('sequence', [])
         gap_pct = final.get('gap_pct', 0.0)
         final_msgs = []
         final_msgs.append("")
         final_msgs.append("=" * 30)
         final_msgs.append("FINAL RESULTS")
-        if self.data.get('metadata', {}).get('stopped_early', False):
-            final_msgs.append("(Stopped Early by User)")
         final_msgs.append(f"Target: {self.target_val}")
         final_msgs.append(f"Best Result: {best_mksp}")
         final_msgs.append(f"Gap = {gap_pct:.2f}%")
@@ -159,6 +156,7 @@ class ReplayWindow(tk.Toplevel):
         return logs
 
     def setup_ui(self):
+        # --- 1. Control Frame (Bottom) ---
         ctrl_frame = ttk.Frame(self, padding=5)
         ctrl_frame.pack(fill='x', side='bottom')
         self.btn_rewind = ttk.Button(ctrl_frame, text="⏪ Rewind", command=self.rewind)
@@ -166,6 +164,15 @@ class ReplayWindow(tk.Toplevel):
         self.btn_play = ttk.Button(ctrl_frame, text="▶ Play", command=self.toggle_play)
         self.btn_play.pack(side='left', padx=2)
         
+        # [NEW] View Mode Selector
+        ttk.Label(ctrl_frame, text="View:").pack(side='left', padx=(15, 2))
+        self.var_view_mode = tk.StringVar(value="Fitness (Rel)")
+        self.cb_view = ttk.Combobox(ctrl_frame, textvariable=self.var_view_mode, 
+                                    values=["Fitness (Rel)", "Stagnation (Age)", "Genetic Tension (Spread)"], 
+                                    state="readonly", width=18)
+        self.cb_view.pack(side='left', padx=2)
+        self.cb_view.bind("<<ComboboxSelected>>", lambda e: self.show_frame(self.current_frame))
+
         ttk.Label(ctrl_frame, text="Frame:").pack(side='left', padx=(10,0))
         self.var_slider = tk.IntVar(value=0)
         self.slider = ttk.Scale(ctrl_frame, from_=0, to=self.max_frame, orient='horizontal', variable=self.var_slider, command=self.on_slider_drag)
@@ -179,25 +186,37 @@ class ReplayWindow(tk.Toplevel):
         self.lbl_speed_val = ttk.Label(ctrl_frame, text="100 ms", width=6)
         self.lbl_speed_val.pack(side='left')
 
+        # --- 2. Main Split (Top vs Bottom) ---
         main_pane = ttk.PanedWindow(self, orient=tk.VERTICAL)
         main_pane.pack(fill='both', expand=True)
+        
+        # --- 3. Top Row: Graph (Left) | Terminal (Right) ---
         top_pane = ttk.PanedWindow(main_pane, orient=tk.HORIZONTAL)
         main_pane.add(top_pane, weight=2)
         
+        # Graph Area
         self.frame_graph = ttk.Frame(top_pane)
-        top_pane.add(self.frame_graph, weight=3)
+        top_pane.add(self.frame_graph, weight=3) # Graph takes 75%
         self.fig_graph = plt.Figure(figsize=(8, 4), dpi=100)
         self.ax_graph = self.fig_graph.add_subplot(111)
         self.can_graph = FigureCanvasTkAgg(self.fig_graph, master=self.frame_graph)
         self.can_graph.get_tk_widget().pack(fill='both', expand=True)
 
+        # Terminal Area
         self.frame_term = ttk.LabelFrame(top_pane, text=" Replay Log ", padding=5)
-        top_pane.add(self.frame_term, weight=1)
+        top_pane.add(self.frame_term, weight=1) # Term takes 25%
         self.term = scrolledtext.ScrolledText(self.frame_term, state='disabled', bg="#1e1e1e", fg="#00ff00", font=("Consolas", 9))
         self.term.pack(fill='both', expand=True)
+        
+        # [NEW] Copy Context Menu
+        self.context_menu = tk.Menu(self.frame_term, tearoff=0)
+        self.context_menu.add_command(label="Copy", command=self.copy_selection)
+        self.term.bind("<Button-3>", lambda e: self.context_menu.tk_popup(e.x_root, e.y_root))
 
+        # --- 4. Bottom Row: 3 Heatmaps ---
         bot_frame = ttk.Frame(main_pane)
         main_pane.add(bot_frame, weight=1)
+        
         self.fig_heat = plt.Figure(figsize=(10, 3), dpi=100)
         gs = self.fig_heat.add_gridspec(1, 4, width_ratios=[1, 1, 1, 0.1])
         self.ax_slices = [self.fig_heat.add_subplot(gs[0, i]) for i in range(3)]
@@ -211,6 +230,13 @@ class ReplayWindow(tk.Toplevel):
         self.cbar = self.fig_heat.colorbar(self.imgs[2], cax=self.ax_cbar)
         self.can_heat = FigureCanvasTkAgg(self.fig_heat, master=bot_frame)
         self.can_heat.get_tk_widget().pack(fill='both', expand=True)
+
+    def copy_selection(self):
+        try:
+            sel = self.term.get(tk.SEL_FIRST, tk.SEL_LAST)
+            self.clipboard_clear()
+            self.clipboard_append(sel)
+        except: pass
 
     def plot_static_elements(self):
         cycles = [t['cycle'] for t in self.trajectory]
@@ -289,27 +315,73 @@ class ReplayWindow(tk.Toplevel):
 
         snapshot = point.get('snapshot', {})
         if snapshot:
-            fits = []
-            for info in snapshot.values():
-                val = info.get('fitness') if isinstance(info, dict) else info
-                if val: fits.append(val)
-            if fits:
-                vmin, vmax = min(fits), max(fits)
-                if vmin == vmax: vmax += 1
-                slices = [np.zeros((3,3)) for _ in range(3)]
-                for pos_str, info in snapshot.items():
-                    try:
-                        if isinstance(pos_str, str):
-                            clean = pos_str.replace('(','').replace(')','').replace("'", "")
-                            x, y, z = map(int, clean.split(','))
-                        else: x, y, z = pos_str
-                    except: continue
-                    val = info.get('fitness') if isinstance(info, dict) else info
-                    if val and 0 <= z < 3: slices[z][2-y, x] = val
-                for i in range(3):
-                    self.imgs[i].set_data(slices[i])
-                    self.imgs[i].set_clim(vmin, vmax)
-                self.can_heat.draw_idle()
+            mode = self.var_view_mode.get()
+            
+            # 1. EXTRACT DATA BASED ON MODE
+            grid_data = {}
+            raw_values = []
+            
+            for pos_str, info in snapshot.items():
+                try:
+                    if isinstance(pos_str, str):
+                        clean = pos_str.replace('(','').replace(')','').replace("'", "")
+                        x, y, z = map(int, clean.split(','))
+                    else: x, y, z = pos_str
+                except: continue
+                
+                val = 0
+                if mode == "Stagnation (Age)":
+                    val = info.get('stagnation', 0)
+                elif mode == "Genetic Tension (Spread)":
+                    best_f = info.get('fitness', 0)
+                    avg_f = info.get('avg', best_f)
+                    val = avg_f - best_f
+                else: 
+                    # Default: Fitness
+                    val = info.get('fitness', 0)
+
+                grid_data[(x,y,z)] = val
+                raw_values.append(val)
+            
+            # 2. DETERMINE SCALING (VMIN/VMAX)
+            if not raw_values: return
+
+            if mode == "Stagnation (Age)":
+                vmin, vmax = 0, 20
+                cmap_choice = 'magma' 
+            
+            elif mode == "Genetic Tension (Spread)":
+                vmin = 0
+                vmax = max(raw_values) if raw_values else 10
+                if vmax == 0: vmax = 1
+                cmap_choice = 'plasma' 
+            
+            else: 
+                # Fitness (Relative)
+                cmap_choice = 'viridis'
+                q_min, q_max = np.percentile(raw_values, [2, 98])
+                if q_max > q_min:
+                    vmin, vmax = q_min, q_max
+                else:
+                    vmin, vmax = min(raw_values), max(raw_values)
+                
+                # Center if converged
+                if vmax == vmin:
+                    vmin -= 0.5
+                    vmax += 0.5
+
+            # 3. PAINT THE SLICES
+            slices = [np.zeros((3,3)) for _ in range(3)]
+            for (x,y,z), val in grid_data.items():
+                if 0 <= z < 3:
+                    slices[z][2-y, x] = val
+            
+            for i in range(3):
+                self.imgs[i].set_data(slices[i])
+                self.imgs[i].set_clim(vmin, vmax)
+                self.imgs[i].set_cmap(cmap_choice)
+            
+            self.can_heat.draw_idle()
 
 # ------------------------------------------------------------------
 # CLASS: STUDIO CONTROLLER
@@ -317,61 +389,30 @@ class ReplayWindow(tk.Toplevel):
 class DRCStudio:
     def __init__(self, root):
         self.root = root
-        self.root.title("Deep Rubik's Studio 4.5 (Telemetry Edition)")
-        self.root.geometry("700x950")
+        self.root.title("Deep Rubik's Studio 4.0 (Advanced Architecture)")
+        self.root.geometry("650x950")
         
-        # KEYBOARD INTERRUPT HANDLER (Signal for Terminal Ctrl+C)
-        signal.signal(signal.SIGINT, self.handle_sigint)
-
         self.engine = engine.DRCEngine(log_callback=self.dummy_log)
         self.heuristic_registry = core.get_heuristic_metadata()
         self.profiles = {}
         self.current_profile_name = tk.StringVar()
         
-        self.setup_variables()
         self.setup_layout()
         self.load_profiles()
         self.scan_benchmarks_root()
         
         self.queue = queue.Queue()
         self.progress_win = None
-        self.btn_force_stop = None
         self.root.after(100, self.poll_queue)
 
     def dummy_log(self, msg): pass
-
-    def handle_sigint(self, sig, frame):
-        print("\n[Studio] Caught SIGINT (Ctrl+C). Triggering Save & Stop...")
-        self.trigger_force_stop()
-
-    def setup_variables(self):
-        # Basic
-        self.var_root = tk.StringVar(value=str(DEFAULT_BENCHMARK_ROOT))
-        self.var_size = tk.StringVar()
-        self.var_inst = tk.StringVar()
-        self.var_cycles = tk.IntVar(value=100)
-        self.var_budget = tk.IntVar(value=500)
-        self.var_seed = tk.StringVar(value="NEH")
-        
-        # Deep Architecture
-        self.var_active_cap = tk.IntVar(value=20)
-        self.var_shadow_cap = tk.IntVar(value=500)
-        self.var_diversity = tk.DoubleVar(value=0.4)
-        
-        self.var_lvl1_membrane = tk.IntVar(value=5)
-        self.var_lvl2_shadow = tk.IntVar(value=10)
-        self.var_lvl3_rotation = tk.IntVar(value=20)
-        self.var_lvl4_seismic = tk.IntVar(value=100)
-        
-        self.var_entropy = tk.DoubleVar(value=0.1)
-        self.var_mutation_rate = tk.DoubleVar(value=0.15)
 
     def setup_layout(self):
         main = ttk.Frame(self.root, padding=15)
         main.pack(fill='both', expand=True)
 
         # 0. Profiles
-        pf = ttk.LabelFrame(main, text=" Profiles ", padding=10); pf.pack(fill='x', pady=5)
+        pf = ttk.LabelFrame(main, text=" 0. Profiles ", padding=10); pf.pack(fill='x', pady=5)
         r0 = ttk.Frame(pf); r0.pack(fill='x')
         self.cb_profile = ttk.Combobox(r0, textvariable=self.current_profile_name, state="readonly", width=15)
         self.cb_profile.pack(side='left', padx=5)
@@ -380,20 +421,14 @@ class DRCStudio:
         ttk.Button(r0, text="➕ New", command=self.create_profile).pack(side='left', padx=2)
         ttk.Button(r0, text="🗑️ Delete", command=self.delete_profile).pack(side='left', padx=2)
 
-        # NOTEBOOK
-        self.nb = ttk.Notebook(main)
-        self.nb.pack(fill='both', expand=True, pady=5)
-        
-        # TAB 1: RUN CONFIGURATION
-        tab_run = ttk.Frame(self.nb, padding=10)
-        self.nb.add(tab_run, text="Run Configuration")
-        
         # 1. Benchmark
-        bf = ttk.LabelFrame(tab_run, text=" 1. Benchmark ", padding=10); bf.pack(fill='x', pady=5)
+        bf = ttk.LabelFrame(main, text=" 1. Benchmark ", padding=10); bf.pack(fill='x', pady=5)
         r1 = ttk.Frame(bf); r1.pack(fill='x')
+        self.var_root = tk.StringVar(value=str(DEFAULT_BENCHMARK_ROOT))
         ttk.Entry(r1, textvariable=self.var_root).pack(side='left', fill='x', expand=True)
         ttk.Button(r1, text="📂", width=3, command=self.browse_root).pack(side='left')
         r2 = ttk.Frame(bf); r2.pack(fill='x', pady=5)
+        self.var_size = tk.StringVar(); self.var_inst = tk.StringVar()
         self.cb_size = ttk.Combobox(r2, textvariable=self.var_size, state="readonly", width=10)
         self.cb_size.pack(side='left', padx=5)
         self.cb_size.bind("<<ComboboxSelected>>", self.on_size_selected)
@@ -401,16 +436,22 @@ class DRCStudio:
         self.cb_inst.pack(side='left', fill='x', expand=True, padx=5)
 
         # 2. General Settings
-        gf = ttk.LabelFrame(tab_run, text=" 2. Simulation Settings ", padding=10); gf.pack(fill='x', pady=5)
+        gf = ttk.LabelFrame(main, text=" 2. Simulation Settings ", padding=10); gf.pack(fill='x', pady=5)
+        
         ttk.Label(gf, text="Cycles:").pack(side='left')
+        self.var_cycles = tk.IntVar(value=100)
         ttk.Spinbox(gf, textvariable=self.var_cycles, from_=10, to=10000, width=6).pack(side='left', padx=5)
+        
         ttk.Label(gf, text="Budget/Tick:").pack(side='left', padx=(10, 0))
+        self.var_budget = tk.IntVar(value=500)
         ttk.Spinbox(gf, textvariable=self.var_budget, from_=50, to=5000, width=6).pack(side='left', padx=5)
+
         ttk.Label(gf, text="Seed:").pack(side='left', padx=(10, 0))
+        self.var_seed = tk.StringVar(value="NEH")
         ttk.Combobox(gf, textvariable=self.var_seed, values=["NEH", "RANDOM"], width=8).pack(side='left', padx=5)
 
         # 3. Faces
-        ff = ttk.LabelFrame(tab_run, text=" 3. Face Config ", padding=5); ff.pack(fill='both', expand=True, pady=5)
+        ff = ttk.LabelFrame(main, text=" 3. Face Config ", padding=5); ff.pack(fill='both', expand=True, pady=5)
         ff.columnconfigure((0,1,2), weight=1); ff.rowconfigure((0,1), weight=1)
         faces_layout = [
             ('FRONT', 0, 0, '#ffcccc'), ('BACK', 0, 1, '#ffcc99'), ('UP', 0, 2, '#ffffcc'),
@@ -430,49 +471,34 @@ class DRCStudio:
             cb.bind("<<ComboboxSelected>>", lambda e, n=name: self.refresh_params_ui(n))
             self.refresh_params_ui(name)
 
-        # TAB 2: DEEP ARCHITECTURE
-        tab_deep = ttk.Frame(self.nb, padding=10)
-        self.nb.add(tab_deep, text="Deep Architecture")
+        # 4. Deep Architecture
+        adv = ttk.LabelFrame(main, text=" 4. Deep Architecture (Advanced) ", padding=10); adv.pack(fill='x', pady=5)
+        r1 = ttk.Frame(adv); r1.pack(fill='x', pady=2)
+        ttk.Label(r1, text="Doomsday Trigger (Cycles):").pack(side='left')
+        self.var_doom = tk.IntVar(value=100)
+        ttk.Spinbox(r1, textvariable=self.var_doom, from_=50, to=5000, width=5).pack(side='left', padx=5)
+        ttk.Label(r1, text="Shadow Cap:").pack(side='left', padx=(15,0))
+        self.var_shadow = tk.IntVar(value=200)
+        ttk.Spinbox(r1, textvariable=self.var_shadow, from_=50, to=5000, width=5).pack(side='left', padx=5)
+        r2 = ttk.Frame(adv); r2.pack(fill='x', pady=2)
+        ttk.Label(r2, text="Diversity Thresh (0-1):").pack(side='left')
+        self.var_div = tk.DoubleVar(value=0.4)
+        ttk.Spinbox(r2, textvariable=self.var_div, from_=0.1, to=1.0, increment=0.1, format="%.2f", width=5).pack(side='left', padx=5)
 
-        # Group 1: Population Genetics
-        g1 = ttk.LabelFrame(tab_deep, text=" Population Genetics (Iceberg Model) ", padding=10)
-        g1.pack(fill='x', pady=5)
-        r_g1 = ttk.Frame(g1); r_g1.pack(fill='x')
-        ttk.Label(r_g1, text="Active Layer Cap:").pack(side='left')
-        ttk.Spinbox(r_g1, textvariable=self.var_active_cap, from_=5, to=100, width=5).pack(side='left', padx=5)
-        ttk.Label(r_g1, text="Shadow Layer Cap:").pack(side='left', padx=(15,0))
-        ttk.Spinbox(r_g1, textvariable=self.var_shadow_cap, from_=50, to=5000, width=5).pack(side='left', padx=5)
-        r_g1b = ttk.Frame(g1); r_g1b.pack(fill='x', pady=5)
-        ttk.Label(r_g1b, text="Diversity Threshold (0.0-1.0):").pack(side='left')
-        ttk.Spinbox(r_g1b, textvariable=self.var_diversity, from_=0.0, to=1.0, increment=0.05, format="%.2f", width=5).pack(side='left', padx=5)
+        # 5. Action Buttons (RUN / STOP)
+        act_frame = ttk.Frame(main); act_frame.pack(fill='x', pady=5)
+        
+        self.btn_run = ttk.Button(act_frame, text="▶ CALCULATE (RUN)", style="Big.TButton", command=self.start_calc)
+        self.btn_run.pack(side='left', fill='x', expand=True, ipady=5, padx=(0, 2))
+        
+        self.btn_stop = ttk.Button(act_frame, text="⏹ STOP (ESC)", command=self.stop_benchmark, state='disabled')
+        self.btn_stop.pack(side='left', fill='x', ipady=5, padx=(2, 0))
 
-        # Group 2: Escalation Ladder
-        g2 = ttk.LabelFrame(tab_deep, text=" Escalation Ladder (Stagnation Triggers) ", padding=10)
-        g2.pack(fill='x', pady=5)
-        def add_ladder_row(parent, label, var):
-            f = ttk.Frame(parent); f.pack(fill='x', pady=2)
-            ttk.Label(f, text=label, width=35, anchor='e').pack(side='left')
-            ttk.Spinbox(f, textvariable=var, from_=1, to=5000, width=6).pack(side='left', padx=10)
-        add_ladder_row(g2, "Level 1: Membrane Shatter (Cycles):", self.var_lvl1_membrane)
-        add_ladder_row(g2, "Level 2: Shadow Injection (Cycles):", self.var_lvl2_shadow)
-        add_ladder_row(g2, "Level 3: Rotation Request (Cycles):", self.var_lvl3_rotation)
-        add_ladder_row(g2, "Level 4: SEISMIC PROTOCOL (Cycles):", self.var_lvl4_seismic)
-
-        # Group 3: Kinetic Physics
-        g3 = ttk.LabelFrame(tab_deep, text=" Kinetic Physics ", padding=10)
-        g3.pack(fill='x', pady=5)
-        r_g3 = ttk.Frame(g3); r_g3.pack(fill='x')
-        ttk.Label(r_g3, text="Entropy Chance (Random Spin):").pack(side='left')
-        ttk.Spinbox(r_g3, textvariable=self.var_entropy, from_=0.0, to=1.0, increment=0.01, format="%.2f", width=5).pack(side='left', padx=5)
-        ttk.Label(r_g3, text="Migration Mutation Rate:").pack(side='left', padx=(15,0))
-        ttk.Spinbox(r_g3, textvariable=self.var_mutation_rate, from_=0.0, to=1.0, increment=0.01, format="%.2f", width=5).pack(side='left', padx=5)
-
-
-        # ACTION BUTTONS
-        self.btn_run = ttk.Button(main, text="▶ CALCULATE (RUN)", style="Big.TButton", command=self.start_calc)
-        self.btn_run.pack(fill='x', ipady=5)
         self.btn_replay = ttk.Button(main, text="👁 WATCH REPLAY (LOAD)", command=self.load_replay)
         self.btn_replay.pack(fill='x', pady=5)
+
+        # Bind ESC key to stop
+        self.root.bind('<Escape>', lambda e: self.stop_benchmark())
 
     def start_calc(self):
         size = self.var_size.get(); inst = self.var_inst.get()
@@ -488,27 +514,28 @@ class DRCStudio:
                                           initialvalue=default_run_name, parent=self.root)
         if not run_name: return 
 
+        # UI State: Disable Run, Enable Stop
+        self.btn_run.config(state='disabled')
+        self.btn_stop.config(state='normal')
+
         self.progress_win = tk.Toplevel(self.root)
-        self.progress_win.title("Running...")
-        self.progress_win.geometry("300x150")
-        
-        ttk.Label(self.progress_win, text=f"Solving: {run_name}", font=("Arial", 11, "bold")).pack(pady=(15, 5))
-        self.prog_bar = ttk.Progressbar(self.progress_win, mode='indeterminate'); self.prog_bar.pack(fill='x', padx=20, pady=5)
+        self.progress_win.title("Working...")
+        self.progress_win.geometry("300x120")
+        ttk.Label(self.progress_win, text=f"Running: {run_name}", font=("Arial", 11)).pack(pady=10)
+        ttk.Label(self.progress_win, text="Press ESC or STOP to finish early.", font=("Arial", 9, "italic")).pack()
+        self.prog_bar = ttk.Progressbar(self.progress_win, mode='indeterminate'); self.prog_bar.pack(fill='x', padx=20, pady=10)
         self.prog_bar.start(15)
-        
-        # STOP BUTTON
-        self.btn_force_stop = ttk.Button(self.progress_win, text="⏹ FORCE STOP & SAVE", command=self.trigger_force_stop)
-        self.btn_force_stop.pack(pady=10)
         
         config = self.get_ui_config()
         threading.Thread(target=self._run_thread, args=(str(f_path), config, run_name), daemon=True).start()
 
-    def trigger_force_stop(self):
+    def stop_benchmark(self):
+        """Triggers the engine to stop gracefully after the current cycle."""
         if self.engine:
+            print("\n[USER] Stop requested... waiting for cycle to finish.")
             self.engine.stop_flag = True
-            if self.btn_force_stop:
-                try: self.btn_force_stop.config(text="Stopping...", state="disabled")
-                except: pass
+            # Button feedback
+            self.btn_stop.config(text="Stopping...", state='disabled')
 
     def _run_thread(self, f_path, config, run_name):
         try:
@@ -517,6 +544,15 @@ class DRCStudio:
             self.queue.put("DONE_CALC")
         except Exception as e:
             self.queue.put(f"ERROR: {str(e)}")
+        finally:
+            # Reset UI via queue or invoke
+            self.root.after(0, self.reset_ui_state)
+
+    def reset_ui_state(self):
+        """Called when thread finishes or crashes."""
+        self.btn_run.config(state='normal')
+        self.btn_stop.config(text="⏹ STOP (ESC)", state='disabled')
+        self.engine.stop_flag = False
 
     def load_replay(self):
         f = filedialog.askopenfilename(filetypes=[("JSON Result", "*.json")])
@@ -533,7 +569,7 @@ class DRCStudio:
                 msg = self.queue.get_nowait()
                 if msg == "DONE_CALC":
                     if self.progress_win: self.progress_win.destroy()
-                    messagebox.showinfo("Success", "Calculation Complete / Stopped!\n\nResults saved to disk.")
+                    messagebox.showinfo("Success", "Calculation Complete!\n\nCheck terminal for details.")
                 elif isinstance(msg, str) and msg.startswith("ERROR:"):
                     if self.progress_win: self.progress_win.destroy()
                     messagebox.showerror("Failed", f"{msg}")
@@ -541,25 +577,13 @@ class DRCStudio:
         finally: self.root.after(100, self.poll_queue)
 
     def get_ui_config(self):
-        # STRUCTURED CONFIG
         cfg = {
             "max_cycles": self.var_cycles.get(), 
             "budget": self.var_budget.get(), 
             "seed_method": self.var_seed.get(), 
-            
-            # Nested Deep Architecture Config
-            "deep_architecture": {
-                "active_cap": self.var_active_cap.get(),
-                "shadow_cap": self.var_shadow_cap.get(),
-                "diversity_threshold": self.var_diversity.get(),
-                "level_1_membrane": self.var_lvl1_membrane.get(),
-                "level_2_shadow": self.var_lvl2_shadow.get(),
-                "level_3_rotation": self.var_lvl3_rotation.get(),
-                "level_4_seismic": self.var_lvl4_seismic.get(),
-                "entropy_chance": self.var_entropy.get(),
-                "mutation_rate": self.var_mutation_rate.get()
-            },
-            
+            "cataclysm_trigger": self.var_doom.get(),
+            "diversity_threshold": self.var_div.get(),
+            "shadow_cap": self.var_shadow.get(),
             "faces": {}
         }
         for f, w in self.face_widgets.items():
@@ -599,27 +623,15 @@ class DRCStudio:
         name = self.current_profile_name.get()
         if name not in self.profiles: return
         data = self.profiles[name]
-        
-        # Load Basic
         self.var_cycles.set(data.get("max_cycles", 100))
         self.var_budget.set(data.get("budget", 500)) 
         self.var_seed.set(data.get("seed_method", "NEH"))
         
-        # Load Deep Arch (With fallback defaults if key missing)
-        deep = data.get("deep_architecture", {})
-        self.var_active_cap.set(deep.get("active_cap", 20))
-        self.var_shadow_cap.set(deep.get("shadow_cap", 500))
-        self.var_diversity.set(deep.get("diversity_threshold", 0.4))
-        
-        self.var_lvl1_membrane.set(deep.get("level_1_membrane", 5))
-        self.var_lvl2_shadow.set(deep.get("level_2_shadow", 10))
-        self.var_lvl3_rotation.set(deep.get("level_3_rotation", 20))
-        self.var_lvl4_seismic.set(deep.get("level_4_seismic", 100))
-        
-        self.var_entropy.set(deep.get("entropy_chance", 0.1))
-        self.var_mutation_rate.set(deep.get("mutation_rate", 0.15))
+        # Load new fields with defaults if missing in old profiles
+        self.var_doom.set(data.get("cataclysm_trigger", 100))
+        self.var_div.set(data.get("diversity_threshold", 0.4))
+        self.var_shadow.set(data.get("shadow_cap", 200))
 
-        # Load Faces
         faces_data = data.get("faces", {})
         for face_name, widgets in self.face_widgets.items():
             if face_name in faces_data:

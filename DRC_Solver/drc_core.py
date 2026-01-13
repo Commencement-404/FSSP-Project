@@ -1,6 +1,6 @@
 import random
 import copy
-from typing import List, Dict, Optional
+from typing import List, Dict, Optional, Tuple
 from concurrent.futures import ThreadPoolExecutor
 
 # --- IMPORTS FROM SHARED & HEURISTICS ---
@@ -15,31 +15,57 @@ from drc_heuristics import (
 # ---------------------------------------------------------
 
 class Cubie:
-    def __init__(self, x, y, z, active_cap=20, shadow_cap=200, diversity_threshold=0.4):
+    def __init__(self, x, y, z, deep_config):
         self.pos = (x, y, z)
+        self.config = deep_config 
         
-        # 1. DETERMINE TYPE (Center/Edge/Corner)
+        # 1. DETERMINE TYPE
         conn_degree = sum(1 for c in [x, y, z] if c != 1)
         if conn_degree == 1: self.role = "CENTER"
         elif conn_degree == 2: self.role = "EDGE"
         else: self.role = "CORNER"
 
-        self.stack = PopulationStack(active_cap=active_cap, shadow_cap=shadow_cap)
-        self.diversity_threshold = diversity_threshold
+        # Config extraction
+        act_cap = self.config.get('active_cap', 20)
+        shad_cap = self.config.get('shadow_cap', 500)
+        self.div_thresh = self.config.get('diversity_threshold', 0.4)
+
+        self.stack = PopulationStack(active_cap=act_cap, shadow_cap=shad_cap)
         self.stagnation_counter = 0
         self.last_best_fitness = float('inf')
+        
+        # State Tracking
         self.membrane_state = "RIGID" 
+        self.last_membrane_state = "RIGID"
+        self.cycle_events = [] # Temporary buffer for events inside the cycle (Osmosis)
 
-    def wrap_up_cycle(self) -> str:
+    def _mutate_injection(self, individuals: List[Individual], rate=0.3) -> List[Individual]:
+        """Applies mutation to veterans to force diversity up."""
+        mutants = []
+        for ind in individuals:
+            seq = list(ind.sequence)
+            # Apply swap mutation
+            if len(seq) > 2:
+                for _ in range(max(1, int(len(seq) * rate))):
+                    i, j = random.sample(range(len(seq)), 2)
+                    seq[i], seq[j] = seq[j], seq[i]
+            # We don't recalculate fitness here immediately; the solver will handle it next cycle
+            # or we accept it might be slightly off until evaluated. 
+            # Ideally, we should eval, but for speed we construct with old fitness 
+            # knowing it will be re-evaluated/improved by the solver.
+            mutants.append(Individual(seq, ind.fitness)) 
+        return mutants
+
+    def wrap_up_cycle(self) -> Tuple[str, List[str]]:
         """
-        The Escalation Ladder:
-        1. Stuck? -> Shatter Membrane (Osmosis)
-        2. Still Stuck? -> Shadow Injection (Memory)
-        3. Inbred? -> Shadow Injection (Immediate)
-        4. Center Stuck? -> Request Rotation
+        Returns: (Status Request, List of Event Strings)
         """
+        # Start with events collected during the cycle (Osmosis)
+        events = list(self.cycle_events)
+        self.cycle_events = [] # Clear buffer
+
         current_best = self.stack.get_best()
-        if not current_best: return "STABLE"
+        if not current_best: return "STABLE", events
         
         current_fit = current_best.fitness
 
@@ -50,46 +76,79 @@ class Cubie:
         else:
             self.stagnation_counter += 1
 
-        # Check Health (Inbreeding)
+        # Check Health
         diversity = self.stack.get_diversity_score()
-        is_inbred = diversity < self.diversity_threshold
+        is_inbred = diversity < self.div_thresh
 
-        # LEVEL 1: MEMBRANE SHATTER
-        # Trigger: Stuck for 5+ cycles OR Inbred
-        if (self.stagnation_counter >= 5) or is_inbred:
-            self.membrane_state = "SHATTERED"
+        # Thresholds
+        t_membrane = self.config.get('level_1_membrane', 5)
+        t_shadow = self.config.get('level_2_shadow', 10)
+        t_rotation = self.config.get('level_3_rotation', 20)
+
+        # --- LEVEL 1: MEMBRANE LOGIC ---
+        target_state = "RIGID"
+        reason_str = ""
+        
+        if self.stagnation_counter >= t_membrane:
+            target_state = "SHATTERED"
+            reason_str = f"Stagnation ({self.stagnation_counter} >= {t_membrane})"
+        elif is_inbred:
+            target_state = "SHATTERED"
+            reason_str = f"Low Diversity ({diversity:.2f} < {self.div_thresh})"
         else:
-            self.membrane_state = "RIGID"
+            # We are healthy (Low Stagnation AND High Diversity)
+            target_state = "RIGID"
+            reason_str = f"Recovered (Stag: {self.stagnation_counter}, Div: {diversity:.2f})"
+        
+        # State Change Detection
+        if target_state != self.membrane_state:
+            arrow = "->" if target_state == "SHATTERED" else "<-" # Visual cue
+            events.append(f"[Membrane] {self.membrane_state} {arrow} {target_state} | Reason: {reason_str}")
+            self.membrane_state = target_state
+            self.last_membrane_state = target_state
 
-        # LEVEL 2: SHADOW INJECTION
-        # Trigger: EXACTLY at cycle 10 (Once) OR if Inbred
-        if (self.stagnation_counter == 10) or is_inbred:
+        # --- LEVEL 2: SHADOW INJECTION LOGIC ---
+        injection_reason = None
+        
+        if self.stagnation_counter == t_shadow:
+            injection_reason = f"Stagnation ({self.stagnation_counter})"
+        elif is_inbred:
+            # Only inject if we didn't just inject recently? 
+            # For now, allow it but rely on mutation to fix the inbreeding
+            injection_reason = f"Low Diversity ({diversity:.2f})"
+
+        if injection_reason:
             veterans = self.stack.get_diverse_sample(size=5)
             if veterans:
-                self.stack.merge(veterans)
-                # Note: No decrement here. We let it climb to 20.
+                # CRITICAL FIX: Mutate them to break the clone loop
+                mutated_vets = self._mutate_injection(veterans, rate=0.2)
+                self.stack.merge(mutated_vets)
+                events.append(f"[Shadow] INJECTION | Reason: {injection_reason} | +{len(veterans)} Mutated Veterans")
 
-        # LEVEL 3: ROTATION REQUEST (Centers Only)
-        # Trigger: Stuck for 20+ cycles
-        if self.role == "CENTER" and self.stagnation_counter >= 20:
-            return "REQUEST_ROTATION"
+        # --- LEVEL 3: ROTATION REQUEST ---
+        status = "STABLE"
+        if self.role == "CENTER" and self.stagnation_counter >= t_rotation:
+            status = "REQUEST_ROTATION"
         
-        return "STABLE"
+        return status, events
 
-    def interact(self, migrant: Individual):
+    def interact(self, migrant: Individual) -> bool:
         """
-        Membrane Protocol: 
-        Accepts foreign solutions only if the membrane is 'SHATTERED'.
-        Otherwise, archives them directly to the Shadow Layer.
+        Attempt to absorb a migrant from a neighbor.
+        Returns True if absorbed (Active), False if archived (Shadow).
         """
         if self.membrane_state == "SHATTERED":
             self.stack.add(migrant)
+            # Log this specific absorption
+            self.cycle_events.append(f"[Osmosis] ABSORPTION << Accepted migrant fitness {int(migrant.fitness)}")
+            return True
         else:
             self.stack._add_to_shadow(migrant)
+            return False
 
 
 # ---------------------------------------------------------
-# 2. CONTROLLER / SOLVER (The Physics Engine)
+# 2. CONTROLLER / SOLVER
 # ---------------------------------------------------------
 
 class RubiksCubeSolver:
@@ -104,10 +163,17 @@ class RubiksCubeSolver:
             (0, 1, 1): 'LEFT',  (2, 1, 1): 'RIGHT'
         }
         
-        # Unpack Advanced Configs
-        self.cataclysm_trigger = int(self.config.get("cataclysm_trigger", 100))
-        self.diversity_threshold = float(self.config.get("diversity_threshold", 0.4))
-        self.shadow_cap = int(self.config.get("shadow_cap", 200))
+        self.deep_config = self.config.get("deep_architecture", {
+            "active_cap": active_cap,
+            "shadow_cap": 200,
+            "diversity_threshold": 0.4,
+            "level_1_membrane": 5,
+            "level_2_shadow": 10,
+            "level_3_rotation": 20,
+            "level_4_seismic": 100,
+            "entropy_chance": 0.1,
+            "mutation_rate": 0.15
+        })
         
         self.global_stagnation = 0
         self.best_observed_global = float('inf')
@@ -116,7 +182,6 @@ class RubiksCubeSolver:
         self.solvers = {}
         registry = get_heuristic_metadata()
 
-        # Init Solvers
         for face, cfg in self.face_config.items():
             s_name = cfg.get("solver", "GASolver")
             s_params = cfg.get("params", {})
@@ -130,20 +195,15 @@ class RubiksCubeSolver:
             else:
                 self.solvers[face] = GASolver()
 
-        self._init_grid(active_cap)
+        self._init_grid()
         self._seed_grid(seed_method)
 
-    def _init_grid(self, cap):
+    def _init_grid(self):
         for x in range(3):
             for y in range(3):
                 for z in range(3):
                     if x==1 and y==1 and z==1: continue
-                    self.grid[(x,y,z)] = Cubie(
-                        x, y, z, 
-                        active_cap=cap, 
-                        shadow_cap=self.shadow_cap,
-                        diversity_threshold=self.diversity_threshold
-                    )
+                    self.grid[(x,y,z)] = Cubie(x, y, z, self.deep_config)
 
     def _seed_grid(self, method):
         jobs = self.instance.job_ids
@@ -179,6 +239,15 @@ class RubiksCubeSolver:
         if x == 2: faces.append('RIGHT')
         return faces
 
+    def get_active_algorithms(self, pos) -> List[str]:
+        faces = self.get_touching_faces(pos)
+        algos = []
+        for f in faces:
+            if f in self.solvers:
+                algo_name = type(self.solvers[f]).__name__
+                algos.append(f"{algo_name} [{f}]")
+        return algos
+
     def _get_physical_neighbors(self, pos):
         x, y, z = pos
         neighbors = []
@@ -205,17 +274,20 @@ class RubiksCubeSolver:
                 # Gradient: I teach you if I am smarter
                 if my_elite.fitness < n_fitness:
                     migrant = copy.deepcopy(my_elite)
+                    # Interact returns True if Accepted, False if Archived
                     neighbor.interact(migrant)
 
     def _trigger_cataclysm(self):
-        """Seismic Protocol."""
-        print(" [!] SEISMIC EVENT: DOOMSDAY CLOCK EXPIRED")
         self.global_stagnation = 0
         job_ids = self.instance.job_ids
 
         for pos, cubie in self.grid.items():
+            # Reset state
+            cubie.membrane_state = "RIGID"
+            cubie.last_membrane_state = "RIGID"
+            cubie.cycle_events = []
+            
             if cubie.role == "CENTER":
-                # Noah's Ark
                 best = cubie.stack.get_best()
                 cubie.stack.clear_all()
                 if best:
@@ -227,7 +299,6 @@ class RubiksCubeSolver:
                         fit = self.instance.calculate_makespan(mutant_seq)
                         cubie.stack.add(Individual(mutant_seq, fit))
             else:
-                # Extinction
                 cubie.stack.clear_all()
                 while len(cubie.stack.active_layer) < cubie.stack.active_cap:
                     s = list(job_ids)
@@ -236,26 +307,18 @@ class RubiksCubeSolver:
             cubie.stagnation_counter = 0
 
     def _evolve_cubie(self, args):
-        """
-        THE PIPELINE WORKER.
-        Executes solvers sequentially based on geometry.
-        """
         pos, cubie, budget = args
         faces = self.get_touching_faces(pos)
         if not faces: return []
 
         tick_budget = max(10, budget // len(faces))
-        
-        # Start with current population
         current_pipeline_pop = [copy.deepcopy(ind) for ind in cubie.stack.active_layer]
         
-        # [PIPELINE EXECUTION]
         for face in faces:
             if face in self.solvers:
                 solver = self.solvers[face]
                 if len(current_pipeline_pop) < 4:
                     current_pipeline_pop = self._ensure_diversity(current_pipeline_pop, target_size=5)
-                
                 current_pipeline_pop = solver.evolve(current_pipeline_pop, self.instance, tick_budget)
 
         return current_pipeline_pop
@@ -272,18 +335,18 @@ class RubiksCubeSolver:
         return population
 
     def run_cycle(self, budget_per_cubie: int):
-        rotation_triggered = False
-        cataclysm_triggered = False
+        rotation_reason = None
+        seismic_thresh = self.deep_config.get('level_4_seismic', 100)
+        entropy_chance = self.deep_config.get('entropy_chance', 0.1)
 
-        # 1. PARALLEL EVOLUTION (Run the Pipelines)
+        # 1. EVOLUTION
         tasks = [(pos, cubie, budget_per_cubie) for pos, cubie in self.grid.items()]
         results = list(self.executor.map(self._evolve_cubie, tasks))
         
         for i, (pos, cubie, _) in enumerate(tasks):
-            if results[i]: 
-                cubie.stack.merge(results[i])
+            if results[i]: cubie.stack.merge(results[i])
 
-        # 2. OSMOSIS
+        # 2. OSMOSIS (Inter-cubie exchange)
         self._perform_osmosis()
 
         # 3. GLOBAL MONITORING
@@ -303,18 +366,25 @@ class RubiksCubeSolver:
         else:
             self.global_stagnation += 1
 
-        if self.global_stagnation >= self.cataclysm_trigger:
+        if self.global_stagnation >= seismic_thresh:
             self._trigger_cataclysm()
-            cataclysm_triggered = True
+            rotation_reason = f"SEISMIC EVENT (Stagnation: {self.global_stagnation})"
 
-        # 4. STATS & REQUESTS
+        # 4. STATS & EVENTS (Collect logs from Osmosis and Wrap-up)
         requests = []
         grid_snapshot = {}
+        cubie_events = [] 
         total_fit = 0
         total_cnt = 0
+        total_diversity = 0 
 
         for pos, cubie in self.grid.items():
             best = cubie.stack.get_best()
+            
+            # Diversity
+            c_div = cubie.stack.get_diversity_score()
+            total_diversity += c_div
+
             if cubie.stack.active_layer:
                 fits = [i.fitness for i in cubie.stack.active_layer]
                 c_avg = sum(fits)/len(fits)
@@ -327,38 +397,47 @@ class RubiksCubeSolver:
                 grid_snapshot[str(pos)] = {
                     "fitness": best.fitness,
                     "avg": c_avg,
-                    "stagnation": cubie.stagnation_counter
+                    "stagnation": cubie.stagnation_counter,
+                    "membrane": cubie.membrane_state
                 }
 
-            status = cubie.wrap_up_cycle()
+            # Gather logs (includes osmosis from step 2 + membrane changes)
+            status, c_events = cubie.wrap_up_cycle()
+            
+            if c_events:
+                for evt in c_events:
+                    cubie_events.append(f"{pos}: {evt}")
+                
             if status == "REQUEST_ROTATION":
                 requests.append(pos)
 
         global_avg = total_fit / total_cnt if total_cnt > 0 else 0
+        avg_diversity = total_diversity / len(self.grid) if self.grid else 0.0
 
         # 5. DYNAMIC TOPOLOGY
-        if not cataclysm_triggered:
-            # Priority A: Random Entropy (10% chance)
-            if random.random() < 0.10:
+        if not rotation_reason:
+            if random.random() < entropy_chance:
                 centers = [p for p, c in self.grid.items() if c.role == "CENTER"]
                 target = random.choice(centers)
-                print(f" [!] ENTROPY ROTATION TRIGGERED: {self.face_map.get(target)}")
+                face_name = self.face_map.get(target, "UNKNOWN")
+                rotation_reason = f"ENTROPY ROTATION: {face_name} (Random)"
                 self._rotate_face(target)
-                rotation_triggered = True
             
-            # Priority B: Strategic Request
             elif requests:
                 center = random.choice(requests)
-                print(f" [!] STRATEGIC ROTATION REQUESTED: {self.face_map.get(center)}")
+                face_name = self.face_map.get(center, "UNKNOWN")
+                stag = self.grid[center].stagnation_counter
+                rotation_reason = f"STRATEGIC REQUEST: {face_name} (Stagnation: {stag})"
                 self._rotate_face(center)
-                rotation_triggered = True
 
         return {
             "global_best": self.best_observed_global,
             "global_avg": global_avg,
             "global_seq": global_seq,
-            "rotation": rotation_triggered or cataclysm_triggered,
-            "grid_snapshot": grid_snapshot
+            "rotation_reason": rotation_reason, 
+            "grid_snapshot": grid_snapshot,
+            "avg_diversity": avg_diversity, 
+            "cubie_events": cubie_events
         }
 
     def _rotate_face(self, center_pos):
@@ -369,7 +448,6 @@ class RubiksCubeSolver:
         center_cubie = self.grid[center_pos]
         center_elite = center_cubie.stack.get_best()
         
-        # 1. Harvest (Parts -> Center)
         harvest = []
         for pos in on_face_pos:
             if pos != center_pos:
@@ -377,7 +455,6 @@ class RubiksCubeSolver:
                 if le: harvest.append(copy.deepcopy(le))
         if harvest: center_cubie.stack.merge(harvest)
 
-        # 2. Viral Infection & Move
         new_grid_map = {}
         cx, cy, cz = center_pos
         direction = 1 if random.random() < 0.5 else -1
@@ -386,11 +463,13 @@ class RubiksCubeSolver:
             cubie = self.grid[pos]
             x, y, z = pos
             cubie.stagnation_counter = 0
+            cubie.membrane_state = "RIGID"
+            cubie.last_membrane_state = "RIGID"
+            cubie.cycle_events = [] # Clear any pending
 
             if center_elite and pos != center_pos:
                 cubie.stack.merge([copy.deepcopy(center_elite)])
 
-            # Rotation Math
             lx, ly, lz = x - cx, y - cy, z - cz
             if face_name in ['FRONT', 'BACK']:
                 nx, ny = (-ly * direction, lx * direction)

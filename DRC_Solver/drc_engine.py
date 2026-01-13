@@ -56,7 +56,7 @@ class DRCEngine:
         seed_method = config.get("seed_method", "NEH")
         face_config = config.get("faces", {})
         
-        # [NEW] Extract New Parameters
+        # Extract New Parameters
         threads = int(config.get("threads", 8))
         active_cap = int(config.get("active_cap", 20))
         entropy_chance = float(config.get("entropy_chance", 0.10))
@@ -110,6 +110,10 @@ class DRCEngine:
                 rotation_occured = results["rotation"]
                 snapshot = results["grid_snapshot"]
                 
+                # [NEW] Extract Telemetry
+                telemetry = results.get("telemetry", {})
+                osmosis_evts = results.get("osmosis_count", 0)
+                
                 clean_snapshot = {str(k): v for k, v in snapshot.items()}
 
                 gap_str = "N/A"
@@ -139,7 +143,14 @@ class DRCEngine:
                     self.log("★" * 58)
                     self.log("")
 
+                # Primary Log Line
                 self.log(f"Cycle {cycle:03d} | Best: {int(current_best)} | Avg: {current_avg:.1f} | Gap: {gap_str} | Div: {global_div:.2f} | Time: {cycle_duration:.2f}s")
+                
+                # [NEW] Secondary Deep Logic Status Line
+                membranes = telemetry.get('shattered', 0)
+                digesting = telemetry.get('digesting', 0)
+                shadows = telemetry.get('shadow_injects', 0)
+                self.log(f"   > [DEEP LOGIC] Membranes Open: {membranes:<2} | Digesting: {digesting:<2} | Osmosis Events: {osmosis_evts:<2} | Shadow Injects: {shadows}")
 
                 if rotation_occured:
                      self.log("     >>> [!] Face Rotation / Seismic Event")

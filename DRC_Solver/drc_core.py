@@ -41,9 +41,15 @@ class Cubie:
         
         # [!] ASYNCHRONOUS GATING LOGIC
         self.digestion_timer = 0
+        
+        # [NEW] Event Telemetry for Terminal
+        self.last_events = []
 
     def wrap_up_cycle(self) -> str:
         """The Escalation Ladder (Dynamic)"""
+        self.last_events = [] # Reset events for this cycle
+        
+        # 1. Update Internal Clock
         if self.digestion_timer > 0:
             self.digestion_timer -= 1
         
@@ -63,6 +69,8 @@ class Cubie:
 
         # LEVEL 1: MEMBRANE SHATTER
         if (self.stagnation_counter >= self.triggers['osmosis'] or is_inbred) and self.digestion_timer == 0:
+            if self.membrane_state == "RIGID":
+                self.last_events.append("MEMBRANE_SHATTER")
             self.membrane_state = "SHATTERED"
         else:
             self.membrane_state = "RIGID"
@@ -72,6 +80,7 @@ class Cubie:
             veterans = self.stack.get_diverse_sample(size=5)
             if veterans:
                 self.stack.merge(veterans)
+                self.last_events.append("SHADOW_INJECT")
 
         # LEVEL 3: ROTATION REQUEST (Centers Only)
         if self.role == "CENTER" and self.stagnation_counter >= self.triggers['rotation']:
@@ -81,13 +90,15 @@ class Cubie:
 
     def interact(self, migrant: Individual):
         """Membrane Protocol with Refractory Period."""
-        if self.digestion_timer > 0: return
+        if self.digestion_timer > 0: return False
 
         if self.membrane_state == "SHATTERED":
             added = self.stack.add(migrant)
             if added:
                 self.digestion_timer = self.triggers['rotation']
                 self.membrane_state = "RIGID"
+                return True
+        return False
 
 
 # ---------------------------------------------------------
@@ -107,12 +118,10 @@ class RubiksCubeSolver:
             (0, 1, 1): 'LEFT',  (2, 1, 1): 'RIGHT'
         }
         
-        # Advanced Configs
         self.cataclysm_trigger = int(self.config.get("cataclysm_trigger", 100))
         self.diversity_threshold = float(self.config.get("diversity_threshold", 0.4))
         self.shadow_cap = int(self.config.get("shadow_cap", 200))
         
-        # [NEW] Dynamic Parameters
         self.active_cap = active_cap
         self.entropy_chance = entropy_chance
         self.inbreeding_limit = inbreeding_limit
@@ -130,7 +139,6 @@ class RubiksCubeSolver:
         self.solvers = {}
         registry = get_heuristic_metadata()
 
-        # Init Solvers
         for face, cfg in self.face_config.items():
             s_name = cfg.get("solver", "GASolver")
             s_params = cfg.get("params", {})
@@ -207,7 +215,8 @@ class RubiksCubeSolver:
         return neighbors
 
     def _perform_osmosis(self):
-        """Diffusive Osmosis: High Fitness -> Low Fitness."""
+        """Diffusive Osmosis with Success Tracking."""
+        success_count = 0
         for pos, cubie in self.grid.items():
             my_elite = cubie.stack.get_best()
             if not my_elite: continue
@@ -220,10 +229,12 @@ class RubiksCubeSolver:
                 
                 if my_elite.fitness < n_fitness:
                     migrant = copy.deepcopy(my_elite)
-                    neighbor.interact(migrant)
+                    # Interact now returns True if accepted
+                    if neighbor.interact(migrant):
+                        success_count += 1
+        return success_count
 
     def _trigger_cataclysm(self):
-        """Seismic Protocol / Doomsday."""
         print(" [!] SEISMIC EVENT: DOOMSDAY CLOCK EXPIRED")
         self.global_stagnation = 0
         job_ids = self.instance.job_ids
@@ -293,16 +304,33 @@ class RubiksCubeSolver:
             if results[i]: 
                 cubie.stack.merge(results[i])
 
-        # 2. OSMOSIS
-        self._perform_osmosis()
+        # 2. OSMOSIS (Now returns count)
+        osmosis_count = self._perform_osmosis()
 
-        # 3. GLOBAL MONITORING
+        # 3. GLOBAL MONITORING & TELEMETRY
         global_best_now = float('inf')
         global_seq = []
         all_hashes = set()
         total_pop_count = 0
+        
+        # [NEW] Deep Logic Stats
+        telemetry = {
+            "shattered": 0,
+            "digesting": 0,
+            "shadow_injects": 0,
+            "requests": 0
+        }
 
-        for cubie in self.grid.values():
+        requests = []
+        grid_snapshot = {}
+        total_fit = 0
+        total_cnt = 0
+
+        for pos, cubie in self.grid.items():
+            # Collect Stats Before Wrapping Up
+            if cubie.membrane_state == "SHATTERED": telemetry["shattered"] += 1
+            if cubie.digestion_timer > 0: telemetry["digesting"] += 1
+            
             best = cubie.stack.get_best()
             if best: 
                 if best.fitness < global_best_now: 
@@ -312,27 +340,7 @@ class RubiksCubeSolver:
             for ind in cubie.stack.active_layer:
                 all_hashes.add(tuple(ind.sequence))
                 total_pop_count += 1
-
-        global_div_score = (len(all_hashes) / total_pop_count) if total_pop_count > 0 else 0.0
-
-        if global_best_now < self.best_observed_global:
-            self.best_observed_global = global_best_now
-            self.global_stagnation = 0
-        else:
-            self.global_stagnation += 1
-
-        if self.global_stagnation >= self.cataclysm_trigger:
-            self._trigger_cataclysm()
-            cataclysm_triggered = True
-
-        # 4. STATS & REQUESTS
-        requests = []
-        grid_snapshot = {}
-        total_fit = 0
-        total_cnt = 0
-
-        for pos, cubie in self.grid.items():
-            best = cubie.stack.get_best()
+            
             if cubie.stack.active_layer:
                 fits = [i.fitness for i in cubie.stack.active_layer]
                 c_avg = sum(fits)/len(fits)
@@ -355,15 +363,29 @@ class RubiksCubeSolver:
                     "solvers": active_algos
                 }
 
+            # Wrap Up & Check Events
             status = cubie.wrap_up_cycle()
+            if "SHADOW_INJECT" in cubie.last_events: telemetry["shadow_injects"] += 1
+            
             if status == "REQUEST_ROTATION":
                 requests.append(pos)
+                telemetry["requests"] += 1
 
+        global_div_score = (len(all_hashes) / total_pop_count) if total_pop_count > 0 else 0.0
         global_avg = total_fit / total_cnt if total_cnt > 0 else 0
+
+        if global_best_now < self.best_observed_global:
+            self.best_observed_global = global_best_now
+            self.global_stagnation = 0
+        else:
+            self.global_stagnation += 1
+
+        if self.global_stagnation >= self.cataclysm_trigger:
+            self._trigger_cataclysm()
+            cataclysm_triggered = True
 
         # 5. DYNAMIC TOPOLOGY
         if not cataclysm_triggered:
-            # [NEW] Use Dynamic Entropy Chance
             if random.random() < self.entropy_chance:
                 centers = [p for p, c in self.grid.items() if c.role == "CENTER"]
                 target = random.choice(centers)
@@ -382,7 +404,10 @@ class RubiksCubeSolver:
             "global_seq": global_seq,
             "global_div": global_div_score,
             "rotation": rotation_triggered or cataclysm_triggered,
-            "grid_snapshot": grid_snapshot
+            "grid_snapshot": grid_snapshot,
+            # [NEW] Return Telemetry
+            "telemetry": telemetry,
+            "osmosis_count": osmosis_count
         }
 
     def _rotate_face(self, center_pos):

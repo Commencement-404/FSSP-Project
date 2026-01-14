@@ -7,7 +7,7 @@
         "diversity_threshold": 0.4,
         "shadow_cap": 200,
         "active_cap": 20,
-        "threads": 8,
+        "threads": 12,
         "entropy_chance": 0.1,
         "inbreeding_limit": 5,
         "trigger_osmosis": 5,
@@ -110,6 +110,111 @@
                     "mutation_rate": "0.1",
                     "crossover_rate": "0.8",
                     "elitism": "2"
+                }
+            }
+        }
+    },
+    "tuned": {
+        "max_cycles": 200,
+        "budget": 1000,
+        "active_cap": 50,
+        "threads": 36,
+        "trigger_rotation": 20,
+        "trigger_osmosis": 5,
+        "seed_method": "NEH",
+        "faces": {
+            "FRONT": {
+                "solver": "GASolver",
+                "params": {
+                    "mutation_rate": "0.15",
+                    "crossover_rate": "0.8"
+                }
+            },
+            "BACK": {
+                "solver": "SASolver",
+                "params": {
+                    "initial_temp": "-1",
+                    "cooling_rate": "0.95"
+                }
+            },
+            "UP": {
+                "solver": "TabuSolver",
+                "params": {
+                    "tabu_tenure": "10"
+                }
+            },
+            "DOWN": {
+                "solver": "IGSolver",
+                "params": {
+                    "destruction_size": "4",
+                    "temperature": "0.5"
+                }
+            },
+            "LEFT": {
+                "solver": "PSOSolver",
+                "params": {
+                    "swarm_size": "100",
+                    "w": "0.7",
+                    "c1": "2.0",
+                    "c2": "2.0"
+                }
+            },
+            "RIGHT": {
+                "solver": "ILSSolver",
+                "params": {
+                    "perturbation_strength": "3"
+                }
+            }
+        }
+    },
+    "lolbert": {
+        "max_cycles": 200,
+        "budget": 2000,
+        "active_cap": 50,
+        "threads": 27,
+        "trigger_rotation": 10,
+        "trigger_osmosis": 5,
+        "seed_method": "NEH",
+        "allow_duplicates": false,
+        "faces": {
+            "FRONT": {
+                "solver": "GASolver",
+                "params": {
+                    "mutation_rate": "0.15",
+                    "crossover_rate": "0.8"
+                }
+            },
+            "BACK": {
+                "solver": "SASolver",
+                "params": {
+                    "start_temp": "-1",
+                    "cooling_rate": "0.95",
+                    "inner_iter": "100"
+                }
+            },
+            "UP": {
+                "solver": "TabuSolver",
+                "params": {
+                    "tabu_tenure": "10",
+                    "neighbors": "20"
+                }
+            },
+            "DOWN": {
+                "solver": "IGSolver",
+                "params": {
+                    "destruction_size": "4"
+                }
+            },
+            "LEFT": {
+                "solver": "PSOSolver",
+                "params": {
+                    "kwargs": ""
+                }
+            },
+            "RIGHT": {
+                "solver": "ILSSolver",
+                "params": {
+                    "perturbation_strength": "3"
                 }
             }
         }

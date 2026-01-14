@@ -5,9 +5,6 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import numpy as np
 import re
 
-# ------------------------------------------------------------------
-# CLASS: REPLAY / VISUALIZER WINDOW
-# ------------------------------------------------------------------
 class ReplayWindow(tk.Toplevel):
     def __init__(self, master, json_data):
         super().__init__(master)
@@ -21,58 +18,83 @@ class ReplayWindow(tk.Toplevel):
         self.data = json_data
         self.trajectory = json_data.get('trajectory', [])
         self.config = json_data.get('config', {})
+        self.metadata = json_data.get('metadata', {})
+        self.census = json_data.get('census', {}) 
+        
         self.max_frame = len(self.trajectory) - 1
         self.current_frame = 0
         self.is_playing = False
-        self.target_val = json_data.get('metadata', {}).get('target_ub', 0)
-        
-        self.logs_map = self.precompute_logs()
+        self.target_val = self.metadata.get('target_ub', 0)
         
         if not self.trajectory:
-            messagebox.showerror("Error", "No trajectory data found in this result file.")
+            messagebox.showerror("Error", "No trajectory data found.")
             self.destroy()
             return
 
+        self.logs_map = self.precompute_logs()
         self.setup_ui()
         self.plot_static_elements()
         self.show_frame(0)
 
     def precompute_logs(self):
         logs = {} 
+        
+        # --- 1. HEADER (Unified Format) ---
         header = []
+        inst = self.metadata.get('instance', 'Unknown')
+        
+        size_str = "?x?"
+        match = re.search(r'_(\d+)_(\d+)_', inst)
+        if match: size_str = f"{match.group(1)}x{match.group(2)}"
+            
+        threads = self.config.get('threads', '?')
+        pop = self.config.get('active_cap', '?')
+        budget = self.config.get('budget', '?')
+        cycles = self.config.get('max_cycles', '?')
+        seed = self.config.get('seed_method', 'NEH')
+        dupes = self.config.get('allow_duplicates', True)
+        
         header.append("-" * 65)
-        inst = self.data.get('metadata', {}).get('instance', 'Unknown')
         header.append(f"DEEP RUBIK SOLVER | Replay: {inst}")
-        tgt = self.target_val
-        header.append(f"Target (Taillard UB): {tgt}")
-        budget = self.config.get('budget', 500)
-        cycles = self.config.get('max_cycles', 100)
-        header.append(f"Budget: {budget} | Cycles: {cycles}")
-        
-        # Log Advanced Configs
-        cataclysm = self.config.get('cataclysm_trigger', 100)
-        diversity = self.config.get('diversity_threshold', 0.4)
-        
-        # New Triggers
-        t_os = self.config.get("trigger_osmosis", 5)
-        t_sh = self.config.get("trigger_shadow", 10)
-        t_rot = self.config.get("trigger_rotation", 20)
-        
-        header.append(f"Doomsday: {cataclysm} | Diversity: {diversity}")
-        header.append(f"Triggers => Osmosis: {t_os}, Shadow: {t_sh}, Rotation: {t_rot}")
-        
+        header.append(f"Size: {size_str} | Target (Taillard UB): {self.target_val}")
+        header.append(f"Islands (Threads): {threads} | Population: {pop} per Cubie")
+        header.append(f"Budget: {budget} ticks/cycle | Cycles: {cycles}")
+        header.append(f"Config: {seed} Seed | Allow Dupes: {dupes}")
         header.append("")
-        header.append("-" * 20 + " FACE CONFIGURATION " + "-" * 25)
-        faces = self.config.get('faces', {})
-        face_order = ["FRONT", "BACK", "UP", "DOWN", "LEFT", "RIGHT"]
-        for i, face in enumerate(face_order):
-            cfg = faces.get(face, {})
-            algo = cfg.get('solver', 'N/A').replace("Solver", "")
-            header.append(f"[{face:<5}] Algo: {algo:<12} | Priority: {i+1}")
-        header.append("-" * 65)
-        header.append("")
+        
+        # --- CUBIE CENSUS (Strict Formatting) ---
+        identities = self.census.get('identities', {})
+        counts = self.census.get('counts', {})
+        
+        if identities and counts:
+            header.append("=== CUBIE CENSUS (Border Town Lottery) ===")
+            summary = ", ".join([f"{k}: {v}" for k, v in counts.items()])
+            header.append(f"Solver Distribution: {summary}")
+            header.append("")
+            header.append("Identities:")
+
+            for x in range(3):
+                for y in range(3):
+                    row_parts = []
+                    for z in range(3):
+                        if x == 1 and y == 1 and z == 1:
+                            name = "CORE"
+                        else:
+                            key_tuple = str((x, y, z))
+                            name = identities.get(key_tuple, identities.get(f"{x},{y},{z}", "Unknown"))
+
+                        # STRICT FORMATTING: Force 28 chars width per column
+                        entry = f"({x}, {y}, {z}): {name}"
+                        row_parts.append(f"{entry:<28}")
+                    
+                    header.append("  " + "".join(row_parts))
+                header.append("") 
+            header.append("=" * 42)
+            header.append("")
+
         logs[0] = header
 
+        # --- 2. TRAJECTORY LOGS ---
         prev_best = float('inf')
         prev_time = 0.0
         last_cycle = 0
@@ -82,57 +104,49 @@ class ReplayWindow(tk.Toplevel):
             last_cycle = cycle
             mksp = point['makespan']
             avg = point.get('avg', mksp)
-            rot = point.get('rotation', False)
+            rot = point.get('rotation', [])
+            osmosis = point.get('osmosis_events', 0)
+            
             curr_time = point.get('timestamp', 0.0)
             dt = max(0.01, curr_time - prev_time)
             prev_time = curr_time
             
             msgs = []
+            
+            # Gap Calculation
             gap_str = "N/A"
             if self.target_val > 0:
                 gap = ((mksp - self.target_val) / self.target_val) * 100
                 gap_str = f"+{gap:.2f}%"
 
+            # New Best Event
             if mksp < prev_best:
-                snapshot = point.get('snapshot', {})
-                origin = "Unknown"
-                active_solvers = "Unknown"
-                for k, v in snapshot.items():
-                    if isinstance(v, dict) and v.get('fitness') == mksp:
-                        origin = k
-                        active_solvers = v.get('solvers', ['Unknown'])
-                        break
                 msgs.append("")
                 msgs.append("★" * 58)
                 msgs.append(f" NEW GLOBAL BEST FOUND AT CYCLE {cycle}")
                 msgs.append(f" Makespan: {mksp}")
-                msgs.append(f" Origin Cubie: {origin}")
-                msgs.append(f" Active Solvers: {active_solvers}")
                 msgs.append("★" * 58)
                 msgs.append("")
                 prev_best = mksp
             
-            div_score = point.get('global_div', 0.0)
-            msgs.append(f"Cycle {cycle:03d} | Best: {int(mksp)} | Avg: {avg:.1f} | Gap: {gap_str} | Div: {div_score:.2f} | Time: {dt:.2f}s")
+            # Standard Log
+            msgs.append(f"Cycle {cycle:03d} | Best: {int(mksp)} | Avg: {avg:.1f} | Gap: {gap_str} | Time: {dt:.2f}s")
             
-            # [FIX] Reconstruct Deep Logic Line from JSON
-            telemetry = point.get('telemetry')
-            osmosis_evts = point.get('osmosis_events', 0)
-            
-            if telemetry:
-                mem = telemetry.get('shattered', 0)
-                dig = telemetry.get('digesting', 0)
-                sha = telemetry.get('shadow_injects', 0)
-                msgs.append(f"   > [DEEP LOGIC] Membranes Open: {mem:<2} | Digesting: {dig:<2} | Osmosis Events: {osmosis_evts:<2} | Shadow Injects: {sha}")
-            
+            if osmosis > 0:
+                msgs.append(f"   ↳ [MIGRATION] Heartbeat: {osmosis} solutions exchanged.")
             if rot:
-                msgs.append("     >>> [!] Face Rotation / Seismic Event")
+                rot_str = ", ".join(rot) if isinstance(rot, list) else str(rot)
+                msgs.append(f"   ↳ [SEISMIC EVENT] Aftershock Chain: {rot_str}")
+            
             logs[cycle] = msgs
 
+        # --- 3. FOOTER (Unified Format) ---
         final = self.data.get('final_result', {})
         best_mksp = final.get('makespan', prev_best)
         best_seq = final.get('sequence', [])
         gap_pct = final.get('gap_pct', 0.0)
+        total_t = self.metadata.get('total_time', prev_time)
+
         final_msgs = []
         final_msgs.append("")
         final_msgs.append("=" * 30)
@@ -140,39 +154,46 @@ class ReplayWindow(tk.Toplevel):
         final_msgs.append(f"Target: {self.target_val}")
         final_msgs.append(f"Best Result: {best_mksp}")
         final_msgs.append(f"Gap = {gap_pct:.2f}%")
+        final_msgs.append(f"Total Time: {total_t}s")
         final_msgs.append("")
         final_msgs.append("Best Sequence Found:")
         final_msgs.append(str(best_seq))
         final_msgs.append("=" * 30)
         
-        if last_cycle > 0:
-            if last_cycle not in logs: logs[last_cycle] = []
+        if last_cycle in logs:
             logs[last_cycle].extend(final_msgs)
+        else:
+            logs[last_cycle] = final_msgs
+
         return logs
 
     def setup_ui(self):
-        # --- 1. Control Frame (Bottom) ---
+        # --- 1. Control Frame ---
         ctrl_frame = ttk.Frame(self, padding=5)
         ctrl_frame.pack(fill='x', side='bottom')
+        
         self.btn_rewind = ttk.Button(ctrl_frame, text="⏪ Rewind", command=self.rewind)
         self.btn_rewind.pack(side='left', padx=2)
+        
         self.btn_play = ttk.Button(ctrl_frame, text="▶ Play", command=self.toggle_play)
         self.btn_play.pack(side='left', padx=2)
         
         # View Mode Selector
-        ttk.Label(ctrl_frame, text="View:").pack(side='left', padx=(15, 2))
+        ttk.Label(ctrl_frame, text="Heatmap Mode:").pack(side='left', padx=(15, 2))
         self.var_view_mode = tk.StringVar(value="Fitness (Rel)")
         self.cb_view = ttk.Combobox(ctrl_frame, textvariable=self.var_view_mode, 
                                     values=["Fitness (Rel)", "Stagnation (Age)", "Genetic Tension (Spread)"], 
-                                    state="readonly", width=18)
+                                    state="readonly", width=22)
         self.cb_view.pack(side='left', padx=2)
         self.cb_view.bind("<<ComboboxSelected>>", lambda e: self.show_frame(self.current_frame))
 
+        # Slider
         ttk.Label(ctrl_frame, text="Frame:").pack(side='left', padx=(10,0))
         self.var_slider = tk.IntVar(value=0)
         self.slider = ttk.Scale(ctrl_frame, from_=0, to=self.max_frame, orient='horizontal', variable=self.var_slider, command=self.on_slider_drag)
         self.slider.pack(side='left', fill='x', expand=True, padx=5)
         
+        # Speed Control
         ttk.Label(ctrl_frame, text="Speed:").pack(side='left')
         self.var_speed = tk.IntVar(value=100) 
         def update_speed_lbl(val): self.lbl_speed_val.config(text=f"{int(float(val))} ms")
@@ -181,34 +202,33 @@ class ReplayWindow(tk.Toplevel):
         self.lbl_speed_val = ttk.Label(ctrl_frame, text="100 ms", width=6)
         self.lbl_speed_val.pack(side='left')
 
-        # --- 2. Main Split (Top vs Bottom) ---
+        # --- 2. Main Layout ---
         main_pane = ttk.PanedWindow(self, orient=tk.VERTICAL)
         main_pane.pack(fill='both', expand=True)
         
-        # --- 3. Top Row: Graph (Left) | Terminal (Right) ---
+        # Top: Graph + Terminal
         top_pane = ttk.PanedWindow(main_pane, orient=tk.HORIZONTAL)
         main_pane.add(top_pane, weight=2)
         
-        # Graph Area
         self.frame_graph = ttk.Frame(top_pane)
-        top_pane.add(self.frame_graph, weight=3) # Graph takes 75%
+        top_pane.add(self.frame_graph, weight=3)
         self.fig_graph = plt.Figure(figsize=(8, 4), dpi=100)
         self.ax_graph = self.fig_graph.add_subplot(111)
         self.can_graph = FigureCanvasTkAgg(self.fig_graph, master=self.frame_graph)
         self.can_graph.get_tk_widget().pack(fill='both', expand=True)
 
-        # Terminal Area
         self.frame_term = ttk.LabelFrame(top_pane, text=" Replay Log ", padding=5)
-        top_pane.add(self.frame_term, weight=1) # Term takes 25%
+        top_pane.add(self.frame_term, weight=1)
         self.term = scrolledtext.ScrolledText(self.frame_term, state='disabled', bg="#1e1e1e", fg="#00ff00", font=("Consolas", 9))
         self.term.pack(fill='both', expand=True)
         
-        # Copy Context Menu
+        # === COPY CONTEXT MENU ===
         self.context_menu = tk.Menu(self.frame_term, tearoff=0)
         self.context_menu.add_command(label="Copy", command=self.copy_selection)
         self.term.bind("<Button-3>", lambda e: self.context_menu.tk_popup(e.x_root, e.y_root))
+        # =========================
 
-        # --- 4. Bottom Row: 3 Heatmaps ---
+        # Bottom: Heatmaps
         bot_frame = ttk.Frame(main_pane)
         main_pane.add(bot_frame, weight=1)
         
@@ -233,6 +253,7 @@ class ReplayWindow(tk.Toplevel):
             self.clipboard_append(sel)
         except: pass
 
+    # ... (Plotting Logic) ...
     def plot_static_elements(self):
         cycles = [t['cycle'] for t in self.trajectory]
         bests = [t['makespan'] for t in self.trajectory]
@@ -245,16 +266,14 @@ class ReplayWindow(tk.Toplevel):
         
         if self.target_val > 0:
             self.ax_graph.axhline(self.target_val, color='green', linestyle='--', linewidth=1, label=f"Target ({self.target_val})")
-            hit_idx = next((i for i, x in enumerate(bests) if x <= self.target_val), None)
-            if hit_idx is not None:
-                self.ax_graph.plot(cycles[hit_idx], bests[hit_idx], 'r*', markersize=15, label="Target Hit", zorder=10)
 
-        rotations = [t['cycle'] for t in self.trajectory if t.get('rotation', False)]
+        rotations = [t['cycle'] for t in self.trajectory if t.get('rotation')]
         if rotations:
-            self.ax_graph.vlines(x=rotations, ymin=min(bests), ymax=max(avgs), colors='purple', linestyles=':', alpha=0.6, label='Rotation/Seismic')
+            self.ax_graph.vlines(x=rotations, ymin=min(bests), ymax=max(avgs), colors='purple', linestyles=':', alpha=0.6, label='Seismic Event')
 
         self.ax_graph.plot(cycles, avgs, color='orange', alpha=0.2)
         self.ax_graph.plot(cycles, bests, color='blue', alpha=0.2)
+        
         self.line_avg, = self.ax_graph.plot([], [], 'orange', label='Pop Avg', linewidth=1.5)
         self.line_best, = self.ax_graph.plot([], [], 'blue', label='Global Best', linewidth=2)
         self.line_cursor = self.ax_graph.axvline(0, color='gray', linestyle=':')
@@ -291,6 +310,7 @@ class ReplayWindow(tk.Toplevel):
     def show_frame(self, frame_idx):
         point = self.trajectory[frame_idx]
         current_cycle = point['cycle']
+        
         history = self.trajectory[:frame_idx+1]
         c = [t['cycle'] for t in history]
         b = [t['makespan'] for t in history]
@@ -311,17 +331,13 @@ class ReplayWindow(tk.Toplevel):
         snapshot = point.get('snapshot', {})
         if snapshot:
             mode = self.var_view_mode.get()
-            
-            # 1. EXTRACT DATA BASED ON MODE
             grid_data = {}
             raw_values = []
             
             for pos_str, info in snapshot.items():
                 try:
-                    if isinstance(pos_str, str):
-                        clean = pos_str.replace('(','').replace(')','').replace("'", "")
-                        x, y, z = map(int, clean.split(','))
-                    else: x, y, z = pos_str
+                    clean = pos_str.replace('(','').replace(')','').replace("'", "")
+                    x, y, z = map(int, clean.split(','))
                 except: continue
                 
                 val = 0
@@ -332,40 +348,28 @@ class ReplayWindow(tk.Toplevel):
                     avg_f = info.get('avg', best_f)
                     val = avg_f - best_f
                 else: 
-                    # Default: Fitness
                     val = info.get('fitness', 0)
 
                 grid_data[(x,y,z)] = val
                 raw_values.append(val)
             
-            # 2. DETERMINE SCALING (VMIN/VMAX)
             if not raw_values: return
 
             if mode == "Stagnation (Age)":
                 vmin, vmax = 0, 20
                 cmap_choice = 'magma' 
-            
             elif mode == "Genetic Tension (Spread)":
                 vmin = 0
                 vmax = max(raw_values) if raw_values else 10
                 if vmax == 0: vmax = 1
                 cmap_choice = 'plasma' 
-            
             else: 
-                # Fitness (Relative)
                 cmap_choice = 'viridis'
                 q_min, q_max = np.percentile(raw_values, [2, 98])
-                if q_max > q_min:
-                    vmin, vmax = q_min, q_max
-                else:
-                    vmin, vmax = min(raw_values), max(raw_values)
-                
-                # Center if converged
-                if vmax == vmin:
-                    vmin -= 0.5
-                    vmax += 0.5
+                vmin = q_min if q_max > q_min else min(raw_values)
+                vmax = q_max if q_max > q_min else max(raw_values)
+                if vmax == vmin: vmax += 1
 
-            # 3. PAINT THE SLICES
             slices = [np.zeros((3,3)) for _ in range(3)]
             for (x,y,z), val in grid_data.items():
                 if 0 <= z < 3:

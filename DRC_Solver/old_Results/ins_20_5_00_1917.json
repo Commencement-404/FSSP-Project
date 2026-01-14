@@ -1,0 +1,3906 @@
+{
+    "metadata": {
+        "instance": "ins_20_5_00",
+        "run_id": "ins_20_5_00_1917",
+        "date": "2026-01-14 19:18:23",
+        "target_ub": 1278,
+        "total_time": 26.2506
+    },
+    "config": {
+        "max_cycles": 200,
+        "budget": 1000,
+        "active_cap": 50,
+        "threads": 36,
+        "trigger_rotation": 20,
+        "trigger_osmosis": 5,
+        "seed_method": "NEH",
+        "faces": {
+            "FRONT": {
+                "solver": "GASolver",
+                "params": {
+                    "mutation_rate": "0.15",
+                    "crossover_rate": "0.8"
+                }
+            },
+            "BACK": {
+                "solver": "SASolver",
+                "params": {
+                    "initial_temp": "-1",
+                    "cooling_rate": "0.95"
+                }
+            },
+            "UP": {
+                "solver": "TabuSolver",
+                "params": {
+                    "tabu_tenure": "10"
+                }
+            },
+            "DOWN": {
+                "solver": "IGSolver",
+                "params": {
+                    "destruction_size": "4",
+                    "temperature": "0.5"
+                }
+            },
+            "LEFT": {
+                "solver": "PSOSolver",
+                "params": {
+                    "swarm_size": "100",
+                    "w": "0.7",
+                    "c1": "2.0",
+                    "c2": "2.0"
+                }
+            },
+            "RIGHT": {
+                "solver": "ILSSolver",
+                "params": {
+                    "perturbation_strength": "3"
+                }
+            }
+        }
+    },
+    "final_result": {
+        "makespan": 1278,
+        "gap_pct": 0.0,
+        "sequence": [
+            "J9",
+            "J3",
+            "J11",
+            "J6",
+            "J15",
+            "J1",
+            "J17",
+            "J19",
+            "J13",
+            "J4",
+            "J2",
+            "J14",
+            "J5",
+            "J18",
+            "J7",
+            "J8",
+            "J16",
+            "J10",
+            "J20",
+            "J12"
+        ]
+    },
+    "trajectory": [
+        {
+            "cycle": 1,
+            "makespan": 1283,
+            "avg": 1482.7492307692307,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1286,
+                    "avg": 1329.96,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1286,
+                    "avg": 1506.82,
+                    "stagnation": 0,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1505.18,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1286,
+                    "avg": 1490.9,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1286,
+                    "avg": 1513.32,
+                    "stagnation": 0,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1286,
+                    "avg": 1496.0,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1501.58,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1286,
+                    "avg": 1509.16,
+                    "stagnation": 0,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1489.22,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1286,
+                    "avg": 1497.26,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1286,
+                    "avg": 1501.86,
+                    "stagnation": 0,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1495.12,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1286,
+                    "avg": 1313.8,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1286,
+                    "avg": 1495.24,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver"
+                    ]
+                },
+                "(1, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1510.5,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 1)": {
+                    "fitness": 1286,
+                    "avg": 1505.36,
+                    "stagnation": 0,
+                    "solvers": [
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1513.64,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(2, 0, 0)": {
+                    "fitness": 1286,
+                    "avg": 1498.98,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 1)": {
+                    "fitness": 1286,
+                    "avg": 1504.92,
+                    "stagnation": 0,
+                    "solvers": [
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1507.1,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 0)": {
+                    "fitness": 1286,
+                    "avg": 1328.2,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 1)": {
+                    "fitness": 1286,
+                    "avg": 1511.4,
+                    "stagnation": 0,
+                    "solvers": [
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 2)": {
+                    "fitness": 1286,
+                    "avg": 1508.82,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1504.14,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 1)": {
+                    "fitness": 1283,
+                    "avg": 1509.52,
+                    "stagnation": 0,
+                    "solvers": [
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1503.48,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                }
+            },
+            "timestamp": 0.42,
+            "rotation": false,
+            "osmosis_events": 0
+        },
+        {
+            "cycle": 2,
+            "makespan": 1278,
+            "avg": 1472.1907692307693,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1283,
+                    "avg": 1285.94,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1286,
+                    "avg": 1499.08,
+                    "stagnation": 1,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1497.6,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1286,
+                    "avg": 1484.66,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1286,
+                    "avg": 1505.92,
+                    "stagnation": 1,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1488.76,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1495.02,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1286,
+                    "avg": 1502.42,
+                    "stagnation": 1,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1482.78,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1490.18,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1286,
+                    "avg": 1495.24,
+                    "stagnation": 1,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1488.56,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1286,
+                    "avg": 1286.0,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1286,
+                    "avg": 1488.44,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver"
+                    ]
+                },
+                "(1, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1503.8,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 1)": {
+                    "fitness": 1286,
+                    "avg": 1498.66,
+                    "stagnation": 1,
+                    "solvers": [
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1505.54,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(2, 0, 0)": {
+                    "fitness": 1286,
+                    "avg": 1492.16,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 1)": {
+                    "fitness": 1286,
+                    "avg": 1498.32,
+                    "stagnation": 1,
+                    "solvers": [
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1500.52,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 0)": {
+                    "fitness": 1283,
+                    "avg": 1285.94,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1503.52,
+                    "stagnation": 0,
+                    "solvers": [
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 2)": {
+                    "fitness": 1286,
+                    "avg": 1501.4,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1496.98,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1502.58,
+                    "stagnation": 0,
+                    "solvers": [
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1496.94,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                }
+            },
+            "timestamp": 0.86,
+            "rotation": false,
+            "osmosis_events": 0
+        },
+        {
+            "cycle": 3,
+            "makespan": 1278,
+            "avg": 1466.273846153846,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1282,
+                    "avg": 1284.4,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1286,
+                    "avg": 1492.2,
+                    "stagnation": 2,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1491.28,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1286,
+                    "avg": 1478.7,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1286,
+                    "avg": 1498.92,
+                    "stagnation": 2,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1482.16,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1488.66,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1286,
+                    "avg": 1496.74,
+                    "stagnation": 2,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1476.58,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1483.56,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1286,
+                    "avg": 1489.02,
+                    "stagnation": 2,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1482.16,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1286,
+                    "avg": 1286.0,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1286,
+                    "avg": 1481.6,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver"
+                    ]
+                },
+                "(1, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1497.26,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 1)": {
+                    "fitness": 1286,
+                    "avg": 1492.28,
+                    "stagnation": 2,
+                    "solvers": [
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1497.74,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(2, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1485.36,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 1)": {
+                    "fitness": 1286,
+                    "avg": 1491.74,
+                    "stagnation": 2,
+                    "solvers": [
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1494.14,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 0)": {
+                    "fitness": 1282,
+                    "avg": 1284.6,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1496.34,
+                    "stagnation": 1,
+                    "solvers": [
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 2)": {
+                    "fitness": 1286,
+                    "avg": 1494.24,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1490.48,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1496.46,
+                    "stagnation": 1,
+                    "solvers": [
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1490.5,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                }
+            },
+            "timestamp": 1.35,
+            "rotation": false,
+            "osmosis_events": 0
+        },
+        {
+            "cycle": 4,
+            "makespan": 1278,
+            "avg": 1460.4523076923076,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1282,
+                    "avg": 1282.08,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1279,
+                    "avg": 1485.14,
+                    "stagnation": 0,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1485.06,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1286,
+                    "avg": 1472.94,
+                    "stagnation": 3,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1286,
+                    "avg": 1492.38,
+                    "stagnation": 3,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1475.82,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1482.48,
+                    "stagnation": 3,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1286,
+                    "avg": 1490.64,
+                    "stagnation": 3,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1470.46,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1477.06,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1482.5,
+                    "stagnation": 0,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1476.64,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1286,
+                    "avg": 1286.0,
+                    "stagnation": 3,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1286,
+                    "avg": 1475.08,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver"
+                    ]
+                },
+                "(1, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1490.9,
+                    "stagnation": 3,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 1)": {
+                    "fitness": 1286,
+                    "avg": 1485.98,
+                    "stagnation": 3,
+                    "solvers": [
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1491.2,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(2, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1479.04,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 1)": {
+                    "fitness": 1286,
+                    "avg": 1485.42,
+                    "stagnation": 3,
+                    "solvers": [
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1487.84,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 0)": {
+                    "fitness": 1282,
+                    "avg": 1282.0,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1489.68,
+                    "stagnation": 2,
+                    "solvers": [
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 2)": {
+                    "fitness": 1286,
+                    "avg": 1487.2,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1483.94,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1490.0,
+                    "stagnation": 2,
+                    "solvers": [
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1484.28,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                }
+            },
+            "timestamp": 1.89,
+            "rotation": false,
+            "osmosis_events": 0
+        },
+        {
+            "cycle": 5,
+            "makespan": 1278,
+            "avg": 1455.0407692307692,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1282,
+                    "avg": 1282.0,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1279,
+                    "avg": 1478.38,
+                    "stagnation": 1,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1478.54,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1286,
+                    "avg": 1467.22,
+                    "stagnation": 4,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1286,
+                    "avg": 1486.16,
+                    "stagnation": 4,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1470.12,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1476.4,
+                    "stagnation": 4,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1286,
+                    "avg": 1484.8,
+                    "stagnation": 4,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1464.54,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1470.86,
+                    "stagnation": 3,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1476.7,
+                    "stagnation": 1,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1471.18,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1286,
+                    "avg": 1286.0,
+                    "stagnation": 4,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1286,
+                    "avg": 1468.76,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver"
+                    ]
+                },
+                "(1, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1484.74,
+                    "stagnation": 4,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 1)": {
+                    "fitness": 1286,
+                    "avg": 1479.74,
+                    "stagnation": 4,
+                    "solvers": [
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1484.84,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(2, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1473.14,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 1)": {
+                    "fitness": 1286,
+                    "avg": 1479.14,
+                    "stagnation": 4,
+                    "solvers": [
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1481.94,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 0)": {
+                    "fitness": 1282,
+                    "avg": 1282.0,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1483.08,
+                    "stagnation": 3,
+                    "solvers": [
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 2)": {
+                    "fitness": 1286,
+                    "avg": 1481.1,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1477.86,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1483.6,
+                    "stagnation": 3,
+                    "solvers": [
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1478.22,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                }
+            },
+            "timestamp": 2.37,
+            "rotation": false,
+            "osmosis_events": 96
+        },
+        {
+            "cycle": 6,
+            "makespan": 1278,
+            "avg": 1444.9284615384615,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1279.66,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1458.9,
+                    "stagnation": 0,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1466.6,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1282,
+                    "avg": 1455.96,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1467.98,
+                    "stagnation": 0,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1464.46,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1470.36,
+                    "stagnation": 5,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1286,
+                    "avg": 1478.8,
+                    "stagnation": 5,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1453.02,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1459.3,
+                    "stagnation": 4,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1464.7,
+                    "stagnation": 2,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1460.08,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1281.12,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1456.76,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver"
+                    ]
+                },
+                "(1, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1472.16,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1467.88,
+                    "stagnation": 0,
+                    "solvers": [
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1478.5,
+                    "stagnation": 5,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(2, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1461.26,
+                    "stagnation": 3,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1466.26,
+                    "stagnation": 0,
+                    "solvers": [
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1476.22,
+                    "stagnation": 5,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1280.0,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1469.76,
+                    "stagnation": 4,
+                    "solvers": [
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1468.6,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1465.68,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1477.6,
+                    "stagnation": 4,
+                    "solvers": [
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1466.52,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                }
+            },
+            "timestamp": 2.92,
+            "rotation": false,
+            "osmosis_events": 0
+        },
+        {
+            "cycle": 7,
+            "makespan": 1278,
+            "avg": 1439.553846153846,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1452.88,
+                    "stagnation": 1,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1460.76,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1282,
+                    "avg": 1450.46,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1462.1,
+                    "stagnation": 1,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1458.98,
+                    "stagnation": 5,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1464.56,
+                    "stagnation": 6,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1286,
+                    "avg": 1473.06,
+                    "stagnation": 6,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1447.56,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1453.86,
+                    "stagnation": 5,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1459.0,
+                    "stagnation": 3,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1454.76,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1451.62,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver"
+                    ]
+                },
+                "(1, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1466.4,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1462.32,
+                    "stagnation": 1,
+                    "solvers": [
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1472.32,
+                    "stagnation": 6,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(2, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1455.52,
+                    "stagnation": 4,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1459.68,
+                    "stagnation": 1,
+                    "solvers": [
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1470.68,
+                    "stagnation": 6,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1463.06,
+                    "stagnation": 5,
+                    "solvers": [
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1462.5,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1459.96,
+                    "stagnation": 3,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1471.28,
+                    "stagnation": 5,
+                    "solvers": [
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1461.08,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                }
+            },
+            "timestamp": 3.57,
+            "rotation": false,
+            "osmosis_events": 0
+        },
+        {
+            "cycle": 8,
+            "makespan": 1278,
+            "avg": 1434.5446153846153,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1447.1,
+                    "stagnation": 2,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1455.6,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1282,
+                    "avg": 1445.12,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1456.22,
+                    "stagnation": 2,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1453.62,
+                    "stagnation": 6,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1458.8,
+                    "stagnation": 7,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1467.04,
+                    "stagnation": 0,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1442.3,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1448.54,
+                    "stagnation": 6,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1453.12,
+                    "stagnation": 4,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1449.6,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1446.26,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver"
+                    ]
+                },
+                "(1, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1460.82,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1456.88,
+                    "stagnation": 2,
+                    "solvers": [
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1466.3,
+                    "stagnation": 7,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(2, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1449.56,
+                    "stagnation": 5,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1453.58,
+                    "stagnation": 2,
+                    "solvers": [
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1465.16,
+                    "stagnation": 7,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1456.46,
+                    "stagnation": 6,
+                    "solvers": [
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1456.42,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1454.36,
+                    "stagnation": 4,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1465.58,
+                    "stagnation": 6,
+                    "solvers": [
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1455.72,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                }
+            },
+            "timestamp": 4.19,
+            "rotation": false,
+            "osmosis_events": 0
+        },
+        {
+            "cycle": 9,
+            "makespan": 1278,
+            "avg": 1429.673076923077,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 3,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1440.94,
+                    "stagnation": 3,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1450.48,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1282,
+                    "avg": 1439.8,
+                    "stagnation": 3,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1450.36,
+                    "stagnation": 3,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1448.04,
+                    "stagnation": 7,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1453.3,
+                    "stagnation": 8,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1461.52,
+                    "stagnation": 1,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1437.08,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1442.84,
+                    "stagnation": 7,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1447.24,
+                    "stagnation": 5,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1444.48,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 3,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1440.94,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver"
+                    ]
+                },
+                "(1, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1455.26,
+                    "stagnation": 3,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1452.36,
+                    "stagnation": 3,
+                    "solvers": [
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1460.42,
+                    "stagnation": 8,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(2, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1444.24,
+                    "stagnation": 6,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1447.58,
+                    "stagnation": 3,
+                    "solvers": [
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1459.9,
+                    "stagnation": 8,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 3,
+                    "solvers": [
+                        "GASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1450.54,
+                    "stagnation": 7,
+                    "solvers": [
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1451.28,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1448.46,
+                    "stagnation": 5,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1460.02,
+                    "stagnation": 7,
+                    "solvers": [
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1450.42,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                }
+            },
+            "timestamp": 4.92,
+            "rotation": false,
+            "osmosis_events": 0
+        },
+        {
+            "cycle": 10,
+            "makespan": 1278,
+            "avg": 1424.8223076923077,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 4,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1435.0,
+                    "stagnation": 4,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1445.62,
+                    "stagnation": 5,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1282,
+                    "avg": 1434.5,
+                    "stagnation": 4,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1444.68,
+                    "stagnation": 4,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1442.88,
+                    "stagnation": 8,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1286,
+                    "avg": 1447.82,
+                    "stagnation": 9,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1456.2,
+                    "stagnation": 2,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1431.9,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1437.26,
+                    "stagnation": 8,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1441.64,
+                    "stagnation": 6,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1439.48,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 4,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1435.7,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver"
+                    ]
+                },
+                "(1, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1449.74,
+                    "stagnation": 4,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1447.1,
+                    "stagnation": 4,
+                    "solvers": [
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 2)": {
+                    "fitness": 1286,
+                    "avg": 1454.72,
+                    "stagnation": 9,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(2, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1438.64,
+                    "stagnation": 7,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1441.48,
+                    "stagnation": 4,
+                    "solvers": [
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 2)": {
+                    "fitness": 1286,
+                    "avg": 1454.66,
+                    "stagnation": 9,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 4,
+                    "solvers": [
+                        "GASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1444.68,
+                    "stagnation": 8,
+                    "solvers": [
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1445.66,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1442.98,
+                    "stagnation": 6,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1454.08,
+                    "stagnation": 8,
+                    "solvers": [
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1444.96,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                }
+            },
+            "timestamp": 5.61,
+            "rotation": false,
+            "osmosis_events": 96
+        },
+        {
+            "cycle": 11,
+            "makespan": 1278,
+            "avg": 1418.7130769230769,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 5,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1429.12,
+                    "stagnation": 5,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1440.38,
+                    "stagnation": 6,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1423.78,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1433.46,
+                    "stagnation": 5,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1437.74,
+                    "stagnation": 9,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1431.18,
+                    "stagnation": 0,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1450.88,
+                    "stagnation": 3,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1426.72,
+                    "stagnation": 5,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1431.78,
+                    "stagnation": 9,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1436.14,
+                    "stagnation": 7,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1434.5,
+                    "stagnation": 5,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 5,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1430.32,
+                    "stagnation": 5,
+                    "solvers": [
+                        "SASolver"
+                    ]
+                },
+                "(1, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1444.1,
+                    "stagnation": 5,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1441.8,
+                    "stagnation": 5,
+                    "solvers": [
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1443.12,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(2, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1433.5,
+                    "stagnation": 8,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1435.92,
+                    "stagnation": 5,
+                    "solvers": [
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1443.84,
+                    "stagnation": 0,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 5,
+                    "solvers": [
+                        "GASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1438.52,
+                    "stagnation": 9,
+                    "solvers": [
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1439.86,
+                    "stagnation": 5,
+                    "solvers": [
+                        "SASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1437.5,
+                    "stagnation": 7,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1448.6,
+                    "stagnation": 9,
+                    "solvers": [
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1439.78,
+                    "stagnation": 5,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                }
+            },
+            "timestamp": 6.31,
+            "rotation": false,
+            "osmosis_events": 0
+        },
+        {
+            "cycle": 12,
+            "makespan": 1278,
+            "avg": 1413.9715384615386,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 6,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1423.42,
+                    "stagnation": 6,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1435.16,
+                    "stagnation": 7,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1418.64,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1427.86,
+                    "stagnation": 6,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1432.68,
+                    "stagnation": 10,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1425.64,
+                    "stagnation": 1,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1445.66,
+                    "stagnation": 4,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1421.7,
+                    "stagnation": 6,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1426.24,
+                    "stagnation": 10,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1430.9,
+                    "stagnation": 8,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1429.56,
+                    "stagnation": 6,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 6,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1425.16,
+                    "stagnation": 6,
+                    "solvers": [
+                        "SASolver"
+                    ]
+                },
+                "(1, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1438.72,
+                    "stagnation": 6,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1436.4,
+                    "stagnation": 6,
+                    "solvers": [
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1438.06,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(2, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1428.38,
+                    "stagnation": 9,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1430.02,
+                    "stagnation": 6,
+                    "solvers": [
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1438.8,
+                    "stagnation": 1,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 6,
+                    "solvers": [
+                        "GASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1432.4,
+                    "stagnation": 10,
+                    "solvers": [
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1434.08,
+                    "stagnation": 6,
+                    "solvers": [
+                        "SASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1432.3,
+                    "stagnation": 8,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1442.82,
+                    "stagnation": 10,
+                    "solvers": [
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1434.66,
+                    "stagnation": 6,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                }
+            },
+            "timestamp": 6.9,
+            "rotation": false,
+            "osmosis_events": 0
+        },
+        {
+            "cycle": 13,
+            "makespan": 1278,
+            "avg": 1409.3438461538462,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 7,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1418.18,
+                    "stagnation": 7,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1430.36,
+                    "stagnation": 8,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1413.56,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1422.34,
+                    "stagnation": 7,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1427.4,
+                    "stagnation": 11,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1420.18,
+                    "stagnation": 2,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1440.48,
+                    "stagnation": 5,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1416.7,
+                    "stagnation": 7,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1421.02,
+                    "stagnation": 11,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1425.68,
+                    "stagnation": 9,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1424.7,
+                    "stagnation": 7,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 7,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1420.12,
+                    "stagnation": 7,
+                    "solvers": [
+                        "SASolver"
+                    ]
+                },
+                "(1, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1433.34,
+                    "stagnation": 7,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1431.22,
+                    "stagnation": 7,
+                    "solvers": [
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1433.04,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(2, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1423.32,
+                    "stagnation": 10,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1424.72,
+                    "stagnation": 7,
+                    "solvers": [
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1433.4,
+                    "stagnation": 2,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 7,
+                    "solvers": [
+                        "GASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1426.72,
+                    "stagnation": 11,
+                    "solvers": [
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1428.66,
+                    "stagnation": 7,
+                    "solvers": [
+                        "SASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1427.12,
+                    "stagnation": 9,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1437.06,
+                    "stagnation": 11,
+                    "solvers": [
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1429.62,
+                    "stagnation": 7,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                }
+            },
+            "timestamp": 7.59,
+            "rotation": false,
+            "osmosis_events": 0
+        },
+        {
+            "cycle": 14,
+            "makespan": 1278,
+            "avg": 1404.7353846153846,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 8,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1412.6,
+                    "stagnation": 8,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1425.58,
+                    "stagnation": 9,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1408.56,
+                    "stagnation": 3,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1416.82,
+                    "stagnation": 8,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1422.6,
+                    "stagnation": 12,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1414.74,
+                    "stagnation": 3,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1435.38,
+                    "stagnation": 6,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1411.76,
+                    "stagnation": 8,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1415.7,
+                    "stagnation": 12,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1420.5,
+                    "stagnation": 10,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1419.94,
+                    "stagnation": 8,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 8,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1415.18,
+                    "stagnation": 8,
+                    "solvers": [
+                        "SASolver"
+                    ]
+                },
+                "(1, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1427.9,
+                    "stagnation": 8,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1426.0,
+                    "stagnation": 8,
+                    "solvers": [
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1428.04,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(2, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1417.92,
+                    "stagnation": 11,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1419.5,
+                    "stagnation": 8,
+                    "solvers": [
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1428.42,
+                    "stagnation": 3,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 8,
+                    "solvers": [
+                        "GASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1420.96,
+                    "stagnation": 12,
+                    "solvers": [
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1423.06,
+                    "stagnation": 8,
+                    "solvers": [
+                        "SASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1422.0,
+                    "stagnation": 10,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1431.34,
+                    "stagnation": 12,
+                    "solvers": [
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1424.62,
+                    "stagnation": 8,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                }
+            },
+            "timestamp": 8.21,
+            "rotation": false,
+            "osmosis_events": 0
+        },
+        {
+            "cycle": 15,
+            "makespan": 1278,
+            "avg": 1400.186923076923,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 9,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1407.24,
+                    "stagnation": 9,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1420.44,
+                    "stagnation": 10,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1403.68,
+                    "stagnation": 4,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1411.32,
+                    "stagnation": 9,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1417.84,
+                    "stagnation": 13,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1409.36,
+                    "stagnation": 4,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1430.06,
+                    "stagnation": 7,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1406.88,
+                    "stagnation": 9,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1410.82,
+                    "stagnation": 13,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1415.4,
+                    "stagnation": 11,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1414.88,
+                    "stagnation": 9,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 9,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1410.34,
+                    "stagnation": 9,
+                    "solvers": [
+                        "SASolver"
+                    ]
+                },
+                "(1, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1422.52,
+                    "stagnation": 9,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1421.1,
+                    "stagnation": 9,
+                    "solvers": [
+                        "TabuSolver"
+                    ]
+                },
+                "(1, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1423.08,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver"
+                    ]
+                },
+                "(2, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1412.52,
+                    "stagnation": 12,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1414.3,
+                    "stagnation": 9,
+                    "solvers": [
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1423.44,
+                    "stagnation": 4,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 9,
+                    "solvers": [
+                        "GASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1415.64,
+                    "stagnation": 13,
+                    "solvers": [
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1417.54,
+                    "stagnation": 9,
+                    "solvers": [
+                        "SASolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1416.8,
+                    "stagnation": 11,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1426.02,
+                    "stagnation": 13,
+                    "solvers": [
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                },
+                "(2, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1419.64,
+                    "stagnation": 9,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "ILSSolver"
+                    ]
+                }
+            },
+            "timestamp": 8.84,
+            "rotation": false,
+            "osmosis_events": 96
+        },
+        {
+            "cycle": 16,
+            "makespan": 1278,
+            "avg": 1395.6984615384615,
+            "snapshot": {
+                "(0, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 10,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1402.26,
+                    "stagnation": 10,
+                    "solvers": [
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1415.3,
+                    "stagnation": 11,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1398.82,
+                    "stagnation": 5,
+                    "solvers": [
+                        "GASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 1)": {
+                    "fitness": 1278,
+                    "avg": 1406.0,
+                    "stagnation": 10,
+                    "solvers": [
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1412.82,
+                    "stagnation": 14,
+                    "solvers": [
+                        "SASolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 0)": {
+                    "fitness": 1278,
+                    "avg": 1404.0,
+                    "stagnation": 5,
+                    "solvers": [
+                        "GASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 1)": {
+                    "fitness": 1278,
+                    "avg": 1424.98,
+                    "stagnation": 8,
+                    "solvers": [
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(0, 2, 2)": {
+                    "fitness": 1278,
+                    "avg": 1402.06,
+                    "stagnation": 10,
+                    "solvers": [
+                        "SASolver",
+                        "TabuSolver",
+                        "PSOSolver"
+                    ]
+                },
+                "(1, 0, 0)": {
+                    "fitness": 1278,
+                    "avg": 1405.56,
+                    "stagnation": 14,
+                    "solvers": [
+                        "GASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 1)": {
+                    "fitness": 1278,
+                    "avg": 1410.38,
+                    "stagnation": 12,
+                    "solvers": [
+                        "IGSolver"
+                    ]
+                },
+                "(1, 0, 2)": {
+                    "fitness": 1278,
+                    "avg": 1410.26,
+                    "stagnation": 10,
+                    "solvers": [
+                        "SASolver",
+                        "IGSolver"
+                    ]
+                },
+                "(1, 1, 0)": {
+                    "fitness": 1278,
+                    "avg": 1278.0,
+                    "stagnation": 10,
+                    "solvers": [
+                        "GASolver"
+                    ]
+                },
+                "(1, 1, 2)": {
+                    "fitness": 1278,
+                    "avg": 1405.56,
+                    "stagnation": 10,
+                    

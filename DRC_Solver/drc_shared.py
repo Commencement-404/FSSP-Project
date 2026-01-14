@@ -9,6 +9,7 @@ try:
     NUMBA_AVAILABLE = True
 except ImportError:
     NUMBA_AVAILABLE = False
+    print("Warning: Numba not found. Running in slow mode.")
 
 # ---------------------------------------------------------
 # 1. SHARED DATA STRUCTURES
@@ -22,6 +23,7 @@ class JSSPInstance:
         self.target_makespan = target
         self.job_ids = list(self.jobs.keys())
         self.name_to_idx = {name: i for i, name in enumerate(self.job_ids)}
+        self.idx_to_name = {i: name for name, i in self.name_to_idx.items()}
 
         raw_matrix = [self.jobs[name] for name in self.job_ids]
         if NUMBA_AVAILABLE:
@@ -30,62 +32,182 @@ class JSSPInstance:
             self.matrix = raw_matrix
 
     def calculate_makespan(self, sequence: List[str]) -> int:
-        indices = [self.name_to_idx[jid] for jid in sequence]
+        # Optimizing the conversion step
         if NUMBA_AVAILABLE:
-            indices_arr = np.array(indices, dtype=np.int32)
-            return self._numba_makespan(indices_arr, self.matrix, self.num_machines)
+            indices = np.empty(len(sequence), dtype=np.int32)
+            for i, jid in enumerate(sequence):
+                indices[i] = self.name_to_idx[jid]
+            return _numba_makespan(indices, self.matrix, self.num_machines)
         else:
-            return self._python_makespan(indices, self.matrix, self.num_machines)
+            indices = [self.name_to_idx[jid] for jid in sequence]
+            return _python_makespan(indices, self.matrix, self.num_machines)
 
-    @staticmethod
-    def _python_makespan(job_indices, matrix, num_machines):
-        m_times = [0] * num_machines
-        for job_idx in job_indices:
-            job_times = matrix[job_idx]
-            m_times[0] += job_times[0]
-            for k in range(1, num_machines):
-                # Standard Python comparison for fall-back
-                if m_times[k] < m_times[k-1]:
-                    m_times[k] = m_times[k-1] + job_times[k]
-                else:
-                    m_times[k] += job_times[k]
-        return m_times[-1]
+    def to_ints(self, sequence: List[str]) -> np.ndarray:
+        """Helper to convert string seq to int array efficiently."""
+        arr = np.empty(len(sequence), dtype=np.int32)
+        for i, item in enumerate(sequence):
+            arr[i] = self.name_to_idx[item]
+        return arr
 
-    if NUMBA_AVAILABLE:
-        @staticmethod
-        @jit(nopython=True)
-        def _numba_makespan(job_indices, matrix, num_machines):
-            m_times = np.zeros(num_machines, dtype=np.int32)
-            for i in range(len(job_indices)):
-                job_idx = job_indices[i]
-                job_times = matrix[job_idx]
-                m_times[0] += job_times[0]
-                for k in range(1, num_machines):
-                    if m_times[k] < m_times[k-1]:
-                        m_times[k] = m_times[k-1] + job_times[k]
-                    else:
-                        m_times[k] += job_times[k]
-            return m_times[-1]
+    def from_ints(self, arr: np.ndarray) -> List[str]:
+        """Helper to convert int array back to string seq."""
+        return [self.idx_to_name[idx] for idx in arr]
 
     @classmethod
     def from_taillard_file(cls, file_path: str):
+        """ Parses standard Taillard benchmark format """
         with open(file_path, 'r') as f:
             lines = [line.strip() for line in f.readlines() if line.strip()]
         if not lines: raise ValueError("File is empty.")
 
         header = lines[0].split()
         n, m = int(header[0]), int(header[1])
+        # Try to parse target (Best Known Upper Bound) if available in header
         target = int(header[3]) if len(header) > 3 else 0
 
         jobs_dict = {f"J{i+1}": [] for i in range(n)}
+        
+        # Taillard format: rows are machines, cols are jobs
+        # We need to transpose this to get Job -> [M1_time, M2_time...]
+        
+        temp_matrix = []
+        # Usually lines 1 to M are the times
         for m_idx in range(m):
-            times = [int(x) for x in lines[m_idx + 1].split()]
-            for j_idx, time_val in enumerate(times):
-                jobs_dict[f"J{j_idx+1}"].append(time_val)
+            row_data = []
+            current_line_idx = 1 + m_idx
+            if current_line_idx < len(lines):
+                row_data = [int(x) for x in lines[current_line_idx].split()]
+                temp_matrix.append(row_data)
+        
+        # Transpose
+        for j_idx in range(n):
+            job_times = []
+            for m_idx in range(m):
+                if j_idx < len(temp_matrix[m_idx]):
+                    job_times.append(temp_matrix[m_idx][j_idx])
+                else:
+                    job_times.append(0) 
+            jobs_dict[f"J{j_idx+1}"] = job_times
+            
         return cls(jobs_dict, n, m, target)
 
 
+# ---------------------------------------------------------
+# 2. NUMBA KERNELS (THE SPEED ENGINE)
+# ---------------------------------------------------------
+
+def _python_makespan(job_indices, matrix, num_machines):
+    """ Fallback pure Python implementation """
+    m_times = [0] * num_machines
+    for job_idx in job_indices:
+        job_times = matrix[job_idx]
+        m_times[0] += job_times[0]
+        for k in range(1, num_machines):
+            if m_times[k] < m_times[k-1]:
+                m_times[k] = m_times[k-1] + job_times[k]
+            else:
+                m_times[k] += job_times[k]
+    return m_times[-1]
+
+if NUMBA_AVAILABLE:
+    @jit(nopython=True, fastmath=True, cache=True, nogil=True)
+    def _numba_makespan(job_indices, matrix, num_machines):
+        """ 
+        High-Performance JIT compiled makespan calculator.
+        """
+        m_times = np.zeros(num_machines, dtype=np.int32)
+        
+        for i in range(len(job_indices)):
+            job_idx = job_indices[i]
+            
+            # Machine 0
+            m_times[0] += matrix[job_idx, 0]
+            
+            # Subsequent machines
+            for k in range(1, num_machines):
+                t_job = matrix[job_idx, k]
+                if m_times[k] < m_times[k-1]:
+                    m_times[k] = m_times[k-1] + t_job
+                else:
+                    m_times[k] += t_job
+        return m_times[-1]
+
+    @jit(nopython=True, fastmath=True, cache=True, nogil=True)
+    def _numba_insert_scan(current_seq, job_to_insert, matrix, num_machines):
+        """
+        Scans ALL insertion positions for 'job_to_insert' into 'current_seq'.
+        Returns (best_pos, best_makespan).
+        """
+        n = len(current_seq)
+        best_mksp = 2147483647 # Max int32
+        best_pos = 0
+        
+        candidate = np.empty(n + 1, dtype=np.int32)
+        
+        # Initial State: Insert at 0
+        candidate[0] = job_to_insert
+        candidate[1:] = current_seq[:]
+        
+        mksp = _numba_makespan(candidate, matrix, num_machines)
+        if mksp < best_mksp:
+            best_mksp = mksp
+            best_pos = 0
+            
+        # Shift loop: Move job_to_insert one step right
+        for i in range(n):
+            # Swap candidate[i] and candidate[i+1]
+            temp = candidate[i+1]
+            candidate[i+1] = candidate[i]
+            candidate[i] = temp
+            
+            mksp = _numba_makespan(candidate, matrix, num_machines)
+            if mksp < best_mksp:
+                best_mksp = mksp
+                best_pos = i + 1
+                
+        return best_pos, best_mksp
+
+    @jit(nopython=True, fastmath=True, cache=True, nogil=True)
+    def _numba_local_search(sequence, current_mksp, matrix, num_machines, intensity):
+        """
+        Performs the 'Pluck and Re-insert' local search entirely in C-speed.
+        """
+        best_seq = sequence.copy()
+        best_mksp = current_mksp
+        n = len(sequence)
+        
+        # Buffer for the sequence minus one element
+        temp_seq = np.empty(n - 1, dtype=np.int32)
+        
+        for _ in range(intensity):
+            victim_idx = np.random.randint(0, n)
+            victim_job = best_seq[victim_idx]
+            
+            # Construct temp_seq (best_seq without victim)
+            k = 0
+            for i in range(n):
+                if i != victim_idx:
+                    temp_seq[k] = best_seq[i]
+                    k += 1
+            
+            best_pos, new_mksp = _numba_insert_scan(temp_seq, victim_job, matrix, num_machines)
+            
+            if new_mksp < best_mksp:
+                best_mksp = new_mksp
+                
+                # Reconstruct best_seq
+                for i in range(best_pos):
+                    best_seq[i] = temp_seq[i]
+                best_seq[best_pos] = victim_job
+                for i in range(best_pos, n - 1):
+                    best_seq[i+1] = temp_seq[i]
+                    
+        return best_seq, best_mksp
+
 class Individual:
+    """ Lightweight wrapper for a sequence and its fitness """
+    __slots__ = ['sequence', 'fitness']
+    
     def __init__(self, sequence: List[str], fitness: int):
         self.sequence = list(sequence)
         self.fitness = fitness
@@ -94,101 +216,4 @@ class Individual:
         return self.fitness < other.fitness
 
     def __repr__(self):
-        return f"Ind(Fit={self.fitness})"
-
-
-class PopulationStack:
-    """
-    Manages the active and archive (shadow) populations.
-    Implements 'Adaptive Bucket Uniqueness' to prevent clonal collapse.
-    """
-    def __init__(self, active_cap=20, shadow_cap=200):
-        self.active_layer: List[Individual] = []
-        self.shadow_layer: List[Individual] = []
-        self.active_cap = active_cap
-        self.shadow_cap = shadow_cap
-        
-        # Hash set still useful for exact duplicate detection in Shadow
-        self.shadow_hashes = set()
-
-    def get_diversity_score(self):
-        """Returns the ratio of unique fitness values (phenotypes) in Active Layer."""
-        if not self.active_layer: return 0.0
-        unique_fits = set(ind.fitness for ind in self.active_layer)
-        return len(unique_fits) / len(self.active_layer)
-
-    def add(self, individual: Individual) -> bool:
-        """
-        Smart Add: Tries Active Layer first, spills to Shadow if full.
-        [UPGRADE] Implements 'Adaptive Bucket Uniqueness' (25% of capacity).
-        Returns TRUE if added to ACTIVE layer (triggering digestion timer).
-        """
-        # 1. Adaptive Bucket Uniqueness Check
-        # Allows enough 'Genetic Cousins' for exploitation without allowing saturation.
-        twins = sum(1 for ind in self.active_layer if ind.fitness == individual.fitness)
-        bucket_limit = max(3, self.active_cap // 4)
-        
-        if twins >= bucket_limit:
-            # Too many clones. Reject active entry and move to Archive.
-            self._add_to_shadow(individual)
-            return False
-
-        # 2. Try Active Layer
-        if len(self.active_layer) < self.active_cap:
-            self.active_layer.append(individual)
-            return True
-        else:
-            # Active is full. Compare with the worst current member.
-            self.active_layer.sort(key=lambda x: x.fitness)
-            worst_active = self.active_layer[-1]
-            
-            if individual.fitness < worst_active.fitness:
-                # New guy is superior. Evict worst and swap him in.
-                evicted = self.active_layer.pop()
-                self.active_layer.append(individual)
-                self._add_to_shadow(evicted) # Demote old guy to Shadow archive
-                return True
-            else:
-                # New guy is weak. Archive directly.
-                self._add_to_shadow(individual)
-                return False
-
-    def merge(self, incoming: List[Individual]):
-        """Bulk merge."""
-        for ind in incoming:
-            self.add(ind)
-
-    def _add_to_shadow(self, ind: Individual):
-        """
-        Only add to shadow if not an exact genetic clone (hash uniqueness).
-        """
-        seq_hash = tuple(ind.sequence)
-        
-        if seq_hash in self.shadow_hashes:
-            return 
-
-        self.shadow_layer.append(ind)
-        self.shadow_hashes.add(seq_hash)
-        
-        # FIFO Cap Management
-        if len(self.shadow_layer) > self.shadow_cap:
-            removed = self.shadow_layer.pop(0)
-            self.shadow_hashes.discard(tuple(removed.sequence))
-
-    def get_best(self) -> Optional[Individual]:
-        if not self.active_layer: return None
-        return min(self.active_layer, key=lambda x: x.fitness)
-
-    def get_diverse_sample(self, size=3) -> List[Individual]:
-        """Retrieves 'Veterans' for Shadow Injection recall pulses."""
-        if not self.shadow_layer: return []
-        k = min(len(self.shadow_layer), size)
-        return [copy.deepcopy(ind) for ind in random.sample(self.shadow_layer, k)]
-    
-    def clear_active(self):
-        self.active_layer = []
-
-    def clear_all(self):
-        self.active_layer = []
-        self.shadow_layer = []
-        self.shadow_hashes = set()
+        return f"Ind({self.fitness})"

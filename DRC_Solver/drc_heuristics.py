@@ -50,14 +50,36 @@ class GASolver(BaseHeuristic):
         gens = max(1, budget // (len(pop) * 2))
 
         for _ in range(gens):
-            pop.sort(key=lambda s: instance.calculate_makespan(s))
-            new_pop = pop[:self.elitism]
+            # 1. Evaluate & Sort
+            pop_inds = [(s, instance.calculate_makespan(s)) for s in pop]
+            pop_inds.sort(key=lambda x: x[1])
+            pop = [x[0] for x in pop_inds]
+            fits = [x[1] for x in pop_inds]
 
+            # [FIX] Internal Variance Detection / Dictator Killer
+            # Since 'Binning' in drc_shared limits clones to 3, we check the top 2.
+            # If the top 2 elites are identical (Twin Peaks), we disable elitism.
+            is_stagnant = False
+            if len(fits) >= 2:
+                if fits[0] == fits[1]:
+                    is_stagnant = True
+            
+            # If stagnant, double the mutation rate for this generation to break the crystal
+            current_mut_rate = self.mut_rate * 3 if is_stagnant else self.mut_rate
+            current_elitism = 0 if is_stagnant else self.elitism
+            
+            # 2. Elitism Preservation
+            new_pop = pop[:current_elitism]
+
+            # 3. Breeding Loop
             while len(new_pop) < len(pop):
-                p1 = min(random.sample(pop, 3), key=lambda s: instance.calculate_makespan(s))
-                p2 = min(random.sample(pop, 3), key=lambda s: instance.calculate_makespan(s))
+                # Tournament Selection (Size 3)
+                p1_data = min(random.sample(pop_inds, 3), key=lambda x: x[1])
+                p2_data = min(random.sample(pop_inds, 3), key=lambda x: x[1])
+                p1, p2 = p1_data[0], p2_data[0]
 
                 if random.random() < self.cx_rate:
+                    # OX Crossover
                     size = len(p1)
                     s, e = sorted(random.sample(range(size), 2))
                     child = [None]*size
@@ -77,8 +99,13 @@ class GASolver(BaseHeuristic):
 
                 new_pop.append(child)
 
-            idx = random.randint(self.elitism, len(new_pop)-1)
-            new_pop[idx], _ = self._fast_local_search(new_pop[idx], instance)
+            # 4. Local Search
+            # Avoid overwriting elites if they exist
+            idx = random.randint(0, len(new_pop)-1)
+            if len(new_pop) > current_elitism:
+                idx = random.randint(current_elitism, len(new_pop) - 1)
+                new_pop[idx], _ = self._fast_local_search(new_pop[idx], instance)
+            
             pop = new_pop
 
         return [Individual(s, instance.calculate_makespan(s)) for s in pop]

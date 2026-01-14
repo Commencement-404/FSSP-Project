@@ -44,6 +44,7 @@ class JSSPInstance:
             job_times = matrix[job_idx]
             m_times[0] += job_times[0]
             for k in range(1, num_machines):
+                # Standard Python comparison for fall-back
                 if m_times[k] < m_times[k-1]:
                     m_times[k] = m_times[k-1] + job_times[k]
                 else:
@@ -99,7 +100,7 @@ class Individual:
 class PopulationStack:
     """
     Manages the active and archive (shadow) populations.
-    Implements Strict Uniqueness (Library of Babel).
+    Implements 'Adaptive Bucket Uniqueness' to prevent clonal collapse.
     """
     def __init__(self, active_cap=20, shadow_cap=200):
         self.active_layer: List[Individual] = []
@@ -107,33 +108,50 @@ class PopulationStack:
         self.active_cap = active_cap
         self.shadow_cap = shadow_cap
         
-        # [!] STRICT UNIQUENESS: O(1) Lookup for duplicate detection
+        # Hash set still useful for exact duplicate detection in Shadow
         self.shadow_hashes = set()
 
     def get_diversity_score(self):
-        """Returns the ratio of unique individuals in the Active Layer (0.0 to 1.0)."""
+        """Returns the ratio of unique fitness values (phenotypes) in Active Layer."""
         if not self.active_layer: return 0.0
-        unique_hashes = set(tuple(ind.sequence) for ind in self.active_layer)
-        return len(unique_hashes) / len(self.active_layer)
+        unique_fits = set(ind.fitness for ind in self.active_layer)
+        return len(unique_fits) / len(self.active_layer)
 
-    def add(self, individual: Individual):
-        """Smart Add: Tries Active Layer first, spills to Shadow if full."""
-        # 1. Try Active Layer
+    def add(self, individual: Individual) -> bool:
+        """
+        Smart Add: Tries Active Layer first, spills to Shadow if full.
+        [UPGRADE] Implements 'Adaptive Bucket Uniqueness' (25% of capacity).
+        Returns TRUE if added to ACTIVE layer (triggering digestion timer).
+        """
+        # 1. Adaptive Bucket Uniqueness Check
+        # Allows enough 'Genetic Cousins' for exploitation without allowing saturation.
+        twins = sum(1 for ind in self.active_layer if ind.fitness == individual.fitness)
+        bucket_limit = max(3, self.active_cap // 4)
+        
+        if twins >= bucket_limit:
+            # Too many clones. Reject active entry and move to Archive.
+            self._add_to_shadow(individual)
+            return False
+
+        # 2. Try Active Layer
         if len(self.active_layer) < self.active_cap:
             self.active_layer.append(individual)
+            return True
         else:
-            # Active is full. Compare with worst.
+            # Active is full. Compare with the worst current member.
             self.active_layer.sort(key=lambda x: x.fitness)
             worst_active = self.active_layer[-1]
             
             if individual.fitness < worst_active.fitness:
-                # New guy is elite. Swap him in.
+                # New guy is superior. Evict worst and swap him in.
                 evicted = self.active_layer.pop()
                 self.active_layer.append(individual)
-                self._add_to_shadow(evicted) # Demote old guy to Shadow
+                self._add_to_shadow(evicted) # Demote old guy to Shadow archive
+                return True
             else:
                 # New guy is weak. Archive directly.
                 self._add_to_shadow(individual)
+                return False
 
     def merge(self, incoming: List[Individual]):
         """Bulk merge."""
@@ -142,31 +160,27 @@ class PopulationStack:
 
     def _add_to_shadow(self, ind: Individual):
         """
-        STRICT UNIQUENESS: Only add to shadow if not a clone.
+        Only add to shadow if not an exact genetic clone (hash uniqueness).
         """
         seq_hash = tuple(ind.sequence)
         
-        # 1. Check Duplicates (Library of Babel)
         if seq_hash in self.shadow_hashes:
-            return # REJECT CLONE
+            return 
 
         self.shadow_layer.append(ind)
         self.shadow_hashes.add(seq_hash)
         
-        # 2. FIFO Cap Management
+        # FIFO Cap Management
         if len(self.shadow_layer) > self.shadow_cap:
-            removed = self.shadow_layer.pop(0) # Remove oldest
-            try:
-                self.shadow_hashes.remove(tuple(removed.sequence))
-            except KeyError:
-                pass
+            removed = self.shadow_layer.pop(0)
+            self.shadow_hashes.discard(tuple(removed.sequence))
 
     def get_best(self) -> Optional[Individual]:
         if not self.active_layer: return None
         return min(self.active_layer, key=lambda x: x.fitness)
 
     def get_diverse_sample(self, size=3) -> List[Individual]:
-        """Retrieves 'Veterans' for Shadow Injection."""
+        """Retrieves 'Veterans' for Shadow Injection recall pulses."""
         if not self.shadow_layer: return []
         k = min(len(self.shadow_layer), size)
         return [copy.deepcopy(ind) for ind in random.sample(self.shadow_layer, k)]

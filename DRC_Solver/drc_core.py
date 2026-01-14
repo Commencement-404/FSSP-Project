@@ -75,9 +75,20 @@ class Cubie:
         else:
             self.membrane_state = "RIGID"
 
-        # LEVEL 2: SHADOW INJECTION
-        if (self.stagnation_counter == self.triggers['shadow']) or is_inbred:
-            veterans = self.stack.get_diverse_sample(size=5)
+        # LEVEL 2: SHADOW INJECTION (Pulsing Memory)
+        # [FIX] Changed from '==' (One-Shot) to Modulo (Heartbeat) to fix the "Dead Zone"
+        is_deep_stagnation = (self.stagnation_counter >= self.triggers['shadow'])
+        is_pulse_cycle = False
+        
+        if is_deep_stagnation:
+            # Trigger at threshold, then every 3 cycles (e.g., 10, 13, 16, 19)
+            steps_past = self.stagnation_counter - self.triggers['shadow']
+            if steps_past % 3 == 0:
+                is_pulse_cycle = True
+
+        if is_pulse_cycle or is_inbred:
+            # [FIX] Reduced sample size from 5 to 3 to prevent "Museum" effect (over-injection)
+            veterans = self.stack.get_diverse_sample(size=3)
             if veterans:
                 self.stack.merge(veterans)
                 self.last_events.append("SHADOW_INJECT")
@@ -93,9 +104,10 @@ class Cubie:
         if self.digestion_timer > 0: return False
 
         if self.membrane_state == "SHATTERED":
+            # [FIX] add() now returns True if actually added (passed bucket check)
             added = self.stack.add(migrant)
             if added:
-                self.digestion_timer = self.triggers['rotation']
+                self.digestion_timer = self.triggers['osmosis'] + 1
                 self.membrane_state = "RIGID"
                 return True
         return False
@@ -217,7 +229,7 @@ class RubiksCubeSolver:
     def _perform_osmosis(self):
         """
         Diffusive Osmosis with Deadlock Breaking.
-        If fitness is equal (Stalemate), we force a mutation to bypass Uniqueness checks.
+        [FIX] Lateral Valve tightened to 10% to prevent sync-stagnation.
         """
         success_count = 0
         for pos, cubie in self.grid.items():
@@ -234,16 +246,16 @@ class RubiksCubeSolver:
                 is_better = my_elite.fitness < n_fitness
                 
                 # Condition 2: Lateral Transfer (Deadlock Breaker)
-                # If we are equal and neighbor is receptive, mutate and send to force diversity
+                # [FIX] Only 10% chance to trade equal solutions.
                 is_equal = (my_elite.fitness == n_fitness) and (neighbor.membrane_state == "SHATTERED")
-                do_lateral = is_equal and (random.random() < 0.5)
+                prob = min(0.40, 0.10 + (neighbor.stagnation_counter / 50))
+                do_lateral = is_equal and (random.random() < prob)
 
                 migrant = None
                 
                 if is_better:
                     migrant = copy.deepcopy(my_elite)
                 elif do_lateral:
-                    # MUTATE to ensure it passes 'Library of Babel' uniqueness check
                     migrant = copy.deepcopy(my_elite)
                     seq = migrant.sequence
                     if len(seq) > 2:
@@ -264,26 +276,37 @@ class RubiksCubeSolver:
         job_ids = self.instance.job_ids
 
         for pos, cubie in self.grid.items():
+            # [UPGRADE] SHADOW PURGE
+            # Clear archives to ensure the 'stagnant ghosts' of the old 
+            # population don't re-infect the new search epoch.
+            cubie.stack.shadow_layer = []
+            cubie.stack.shadow_hashes = set()
+
             if cubie.role == "CENTER":
                 best = cubie.stack.get_best()
-                cubie.stack.clear_all()
+                cubie.stack.clear_all() # This clears active_layer
                 if best:
+                    # Keep the best, but mutate it to push it off the current local peak
                     mutant_seq = list(best.sequence)
                     i, j = random.sample(range(len(mutant_seq)), 2)
                     mutant_seq[i], mutant_seq[j] = mutant_seq[j], mutant_seq[i]
                     fit = self.instance.calculate_makespan(mutant_seq)
                     cubie.stack.add(Individual(mutant_seq, fit))
+                    
+                    # Fill the rest of the center with fresh random blood
                     while len(cubie.stack.active_layer) < cubie.stack.active_cap:
                         s = list(job_ids)
                         random.shuffle(s)
                         cubie.stack.add(Individual(s, self.instance.calculate_makespan(s)))
             else:
+                # Edges and Corners are completely wiped to maximize exploration
                 cubie.stack.clear_all()
                 while len(cubie.stack.active_layer) < cubie.stack.active_cap:
                     s = list(job_ids)
                     random.shuffle(s)
                     cubie.stack.add(Individual(s, self.instance.calculate_makespan(s)))
             
+            # Reset cubie state to factory defaults
             cubie.stagnation_counter = 0
             cubie.digestion_timer = 0
             cubie.membrane_state = "RIGID"
@@ -402,7 +425,13 @@ class RubiksCubeSolver:
         else:
             self.global_stagnation += 1
 
-        if self.global_stagnation >= self.cataclysm_trigger:
+        is_hard_stagnant = self.global_stagnation >= self.cataclysm_trigger
+        # Gridlock check: Div < 15% for at least 20 cycles
+        is_gridlocked = (global_div_score < 0.15 and self.global_stagnation > 20)
+
+        if is_hard_stagnant or is_gridlocked:
+            reason = "DOOMSDAY CLOCK" if is_hard_stagnant else f"GRIDLOCK (Div: {global_div_score:.2f})"
+            print(f" [!] SEISMIC EVENT: {reason}")
             self._trigger_cataclysm()
             cataclysm_triggered = True
 
@@ -437,8 +466,8 @@ class RubiksCubeSolver:
 
         on_face_pos = [p for p in self.grid if face_name in self.get_touching_faces(p)]
         center_cubie = self.grid[center_pos]
-        center_elite = center_cubie.stack.get_best()
         
+        # [FIX] Harvest allowed, but "Super-Spreader" broadcast loop REMOVED.
         harvest = []
         for pos in on_face_pos:
             if pos != center_pos:
@@ -455,8 +484,8 @@ class RubiksCubeSolver:
             x, y, z = pos
             cubie.stagnation_counter = 0
 
-            if center_elite and pos != center_pos:
-                cubie.stack.add(copy.deepcopy(center_elite))
+            # [FIX] DELETED: Injection of center_elite into neighbors.
+            # Rotation is now purely topological.
 
             lx, ly, lz = x - cx, y - cy, z - cz
             if face_name in ['FRONT', 'BACK']:

@@ -188,8 +188,7 @@
                 "solver": "SASolver",
                 "params": {
                     "start_temp": "-1",
-                    "cooling_rate": "0.95",
-                    "inner_iter": "100"
+                    "cooling_rate": "0.95"
                 }
             },
             "UP": {
@@ -208,7 +207,9 @@
             "LEFT": {
                 "solver": "PSOSolver",
                 "params": {
-                    "kwargs": ""
+                    "w": "0.5",
+                    "c1": "2.0",
+                    "c2": "2.0"
                 }
             },
             "RIGHT": {

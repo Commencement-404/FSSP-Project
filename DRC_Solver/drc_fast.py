@@ -11,6 +11,10 @@ from drc_shared import JSSPInstance, Individual
 # Heuristics
 from drc_heuristics import GASolver, TabuSolver, SASolver, IGSolver, ILSSolver, NEHSolver, get_heuristic_metadata
 
+# --- DEBUG & PROFILING ---
+# Set to True to see runtime breakdown of every algorithm at the end of a cycle
+PROFILE_MODE = False
+
 # ---------------------------------------------------------
 # 1. THE OPTIMIZED CUBIE (INTELLIGENT AGENT)
 # ---------------------------------------------------------
@@ -25,6 +29,7 @@ class Cubie:
         # Telemetry
         self.best_fitness = float('inf')
         self.stagnation_count = 0
+        self.last_runtime = 0.0  # <--- NEW: Track execution time
         
         # Initialize Solver
         registry = get_heuristic_metadata()
@@ -43,7 +48,13 @@ class Cubie:
             self.solver = GASolver(pop_size=self.pop_size)
 
     def evolve(self, instance: JSSPInstance, budget: int):
-        if not self.population: return
+        # <--- START PROFILING TIMER
+        t0 = time.perf_counter()
+
+        if not self.population: 
+            # If empty (shouldn't happen after init), just return
+            self.last_runtime = time.perf_counter() - t0
+            return
 
         # === SOLVER LOGIC SWITCH ===
         solver_type = getattr(self.solver, 'solver_type', 'population')
@@ -54,9 +65,10 @@ class Cubie:
         elif solver_type == 'trajectory':
             # Single sequence methods use roulette selection
             seed = self._roulette_selection_numpy() 
-            seq_in = list(seed.sequence)
-            seq_out, fit_out = self.solver.optimize(seq_in, instance, budget)
-            self._add_with_replacement(Individual(seq_out, fit_out))
+            if seed:
+                seq_in = list(seed.sequence)
+                seq_out, fit_out = self.solver.optimize(seq_in, instance, budget)
+                self._add_with_replacement(Individual(seq_out, fit_out))
 
         # === DIVERSITY & CLEANUP ===
         if not self.allow_duplicates:
@@ -77,6 +89,9 @@ class Cubie:
                 self.stagnation_count = 0
             else:
                 self.stagnation_count += 1
+
+        # <--- STOP PROFILING TIMER
+        self.last_runtime = time.perf_counter() - t0
 
     def _roulette_selection_numpy(self) -> Individual:
         """ High-performance selection using NumPy capabilities. """
@@ -239,6 +254,20 @@ class RubiksCubeSolver:
         for cubie in self.grid.values():
             futures.append(self.executor.submit(cubie.evolve, self.instance, budget_per_cubie))
         [f.result() for f in futures]
+        
+        # --- NEW: PROFILER AGGREGATION ---
+        if PROFILE_MODE:
+            perf_stats = {}
+            for cubie in self.grid.values():
+                nm = cubie.algo_name
+                if nm not in perf_stats: perf_stats[nm] = []
+                perf_stats[nm].append(cubie.last_runtime)
+            
+            print(f"\n[PROFILER] Cycle {self._cycle_cnt} Max Runtimes:")
+            for nm, times in perf_stats.items():
+                # We print the MAX time because the cycle waits for the slowest thread
+                print(f"  {nm:<15}: {max(times):.4f}s")
+            print("-" * 30)
 
         cycle_best = float('inf')
         snapshot = {}

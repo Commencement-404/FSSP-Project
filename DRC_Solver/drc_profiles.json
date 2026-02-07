@@ -1,0 +1,234 @@
+{
+    "Default": {
+        "max_cycles": 100,
+        "budget": 2000,
+        "active_cap": 50,
+        "threads": 8,
+        "trigger_rotation": 10,
+        "trigger_osmosis": 3,
+        "migration_volume": 1,
+        "cataclysm_stagnation": 150,
+        "seed_method": "RANDOM",
+        "allow_duplicates": false,
+        "debug_mode": false,
+        "debug_sequences": false,
+        "profile_mode": false,
+        "silent_mode": true,
+        "faces": {
+            "FRONT": {
+                "solver": "GASolver",
+                "params": {
+                    "mutation_rate": "0.2",
+                    "crossover_rate": "0.85"
+                }
+            },
+            "BACK": {
+                "solver": "SASolver",
+                "params": {
+                    "start_temp": "-1",
+                    "cooling_rate": "0.999"
+                }
+            },
+            "UP": {
+                "solver": "IGSolver",
+                "params": {
+                    "destruction_size": "5",
+                    "temperature": "-1"
+                }
+            },
+            "DOWN": {
+                "solver": "IGSolver",
+                "params": {
+                    "destruction_size": "5",
+                    "temperature": "-1"
+                }
+            },
+            "LEFT": {
+                "solver": "TabuSolver",
+                "params": {
+                    "tabu_tenure": "10",
+                    "neighbors": "20"
+                }
+            },
+            "RIGHT": {
+                "solver": "ILSSolver",
+                "params": {
+                    "perturbation_strength": "8"
+                }
+            }
+        }
+    },
+    "default_base": {
+        "max_cycles": 100,
+        "budget": 500,
+        "active_cap": 20,
+        "threads": 12,
+        "trigger_rotation": 20,
+        "trigger_osmosis": 5,
+        "seed_method": "NEH",
+        "allow_duplicates": true,
+        "debug_mode": false,
+        "debug_sequences": false,
+        "profile_mode": false,
+        "faces": {
+            "FRONT": {
+                "solver": "GASolver",
+                "params": {
+                    "mutation_rate": "0.15",
+                    "crossover_rate": "0.8"
+                }
+            },
+            "BACK": {
+                "solver": "SASolver",
+                "params": {
+                    "start_temp": "100.0",
+                    "cooling_rate": "0.95"
+                }
+            },
+            "UP": {
+                "solver": "TabuSolver",
+                "params": {
+                    "tabu_tenure": "10",
+                    "neighbors": "6"
+                }
+            },
+            "DOWN": {
+                "solver": "IGSolver",
+                "params": {
+                    "destruction_size": "4",
+                    "temperature": "0.4"
+                }
+            },
+            "LEFT": {
+                "solver": "PSOSolver",
+                "params": {
+                    "w": "0.5",
+                    "c1": "2.0",
+                    "c2": "2.0"
+                }
+            },
+            "RIGHT": {
+                "solver": "GRASPSolver",
+                "params": {}
+            }
+        }
+    },
+    "quick_test": {
+        "max_cycles": 10,
+        "budget": 200,
+        "active_cap": 20,
+        "threads": 8,
+        "trigger_rotation": 10,
+        "trigger_osmosis": 3,
+        "migration_volume": 1,
+        "cataclysm_stagnation": 150,
+        "seed_method": "RANDOM",
+        "allow_duplicates": false,
+        "debug_mode": false,
+        "debug_sequences": false,
+        "profile_mode": false,
+        "silent_mode": false,
+        "faces": {
+            "FRONT": {
+                "solver": "GASolver",
+                "params": {
+                    "mutation_rate": "0.2",
+                    "crossover_rate": "0.85"
+                }
+            },
+            "BACK": {
+                "solver": "SASolver",
+                "params": {
+                    "start_temp": "-1",
+                    "cooling_rate": "0.99"
+                }
+            },
+            "UP": {
+                "solver": "IGSolver",
+                "params": {
+                    "destruction_size": "8",
+                    "temperature": "-1"
+                }
+            },
+            "DOWN": {
+                "solver": "IGSolver",
+                "params": {
+                    "destruction_size": "8",
+                    "temperature": "-1"
+                }
+            },
+            "LEFT": {
+                "solver": "TabuSolver",
+                "params": {
+                    "tabu_tenure": "10",
+                    "neighbors": "20"
+                }
+            },
+            "RIGHT": {
+                "solver": "ILSSolver",
+                "params": {
+                    "perturbation_strength": "8"
+                }
+            }
+        }
+    },
+    "tuned (default)": {
+        "max_cycles": 100,
+        "budget": 2000,
+        "active_cap": 50,
+        "threads": 8,
+        "trigger_rotation": 10,
+        "trigger_osmosis": 3,
+        "migration_volume": 1,
+        "cataclysm_stagnation": 150,
+        "seed_method": "RANDOM",
+        "allow_duplicates": false,
+        "debug_mode": false,
+        "debug_sequences": false,
+        "profile_mode": true,
+        "silent_mode": false,
+        "faces": {
+            "FRONT": {
+                "solver": "GASolver",
+                "params": {
+                    "mutation_rate": "0.2",
+                    "crossover_rate": "0.85"
+                }
+            },
+            "BACK": {
+                "solver": "SASolver",
+                "params": {
+                    "start_temp": "-1",
+                    "cooling_rate": "0.999"
+                }
+            },
+            "UP": {
+                "solver": "IGSolver",
+                "params": {
+                    "destruction_size": "8",
+                    "temperature": "-1"
+                }
+            },
+            "DOWN": {
+                "solver": "IGSolver",
+                "params": {
+                    "destruction_size": "8",
+                    "temperature": "-1"
+                }
+            },
+            "LEFT": {
+                "solver": "TabuSolver",
+                "params": {
+                    "tabu_tenure": "10",
+                    "neighbors": "20"
+                }
+            },
+            "RIGHT": {
+                "solver": "ILSSolver",
+                "params": {
+                    "perturbation_strength": "8"
+                }
+            }
+        }
+    }
+}

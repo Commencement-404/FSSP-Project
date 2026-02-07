@@ -1,0 +1,314 @@
+{
+    "DEFAULT": {
+        "NEHSolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {}
+        },
+        "PSOSolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "swarm_size": 100,
+                "epochs": 1500,
+                "w": 0.7,
+                "c1": 2.0,
+                "c2": 2.0
+            }
+        },
+        "IteratedGreedySolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "temperature": 0.5,
+                "destruction_size": 4,
+                "iterations": 2000
+            }
+        },
+        "ILSSolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "iterations": 1000,
+                "perturbation_strength": 3
+            }
+        },
+        "SASolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "initial_temp": -1,
+                "cooling_rate": 0.95,
+                "max_outer": 100,
+                "max_inner": 1000
+            }
+        },
+        "GASolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "generations": 200,
+                "pop_size": 100,
+                "mutation_rate": 0.2,
+                "crossover_rate": 0.9
+            }
+        },
+        "TabuSolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "max_iter": 2000,
+                "tabu_tenure": 10
+            }
+        },
+        "RandomSearchSolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "iterations": 1000
+            }
+        }
+    },
+    "Hand_Tuned": {
+        "NEHSolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {}
+        },
+        "PSOSolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "swarm_size": 100,
+                "epochs": 150000,
+                "w": 0.7,
+                "c1": 2.0,
+                "c2": 2.0
+            }
+        },
+        "IteratedGreedySolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "temperature": 0.5,
+                "destruction_size": 4,
+                "iterations": 200000
+            }
+        },
+        "ILSSolver": {
+            "active": false,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "iterations": 100000,
+                "perturbation_strength": 3
+            }
+        },
+        "SASolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "initial_temp": -1,
+                "cooling_rate": 0.95,
+                "max_outer": 10000,
+                "max_inner": 1000
+            }
+        },
+        "GASolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "generations": 20000,
+                "pop_size": 100,
+                "mutation_rate": 0.2,
+                "crossover_rate": 0.9
+            }
+        },
+        "TabuSolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "max_iter": 200000,
+                "tabu_tenure": 10
+            }
+        },
+        "RandomSearchSolver": {
+            "active": false,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "iterations": 1000
+            }
+        }
+    },
+    "as_is": {
+        "NEHSolver": {
+            "active": false,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {}
+        },
+        "PSOSolver": {
+            "active": false,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "swarm_size": 100,
+                "epochs": 150000,
+                "w": 0.7,
+                "c1": 2.0,
+                "c2": 2.0
+            }
+        },
+        "IteratedGreedySolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "temperature": 0.5,
+                "destruction_size": 4,
+                "iterations": 300000
+            }
+        },
+        "ILSSolver": {
+            "active": false,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "iterations": 10000,
+                "perturbation_strength": 3
+            }
+        },
+        "SASolver": {
+            "active": false,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "initial_temp": -1,
+                "cooling_rate": 0.95,
+                "max_outer": 10000,
+                "max_inner": 1000
+            }
+        },
+        "GASolver": {
+            "active": false,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "generations": 20000,
+                "pop_size": 100,
+                "mutation_rate": 0.2,
+                "crossover_rate": 0.9
+            }
+        },
+        "TabuSolver": {
+            "active": false,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "max_iter": 200000,
+                "tabu_tenure": 10
+            }
+        },
+        "RandomSearchSolver": {
+            "active": false,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "iterations": 1000
+            }
+        }
+    },
+    "basic": {
+        "NEHSolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {}
+        },
+        "PSOSolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "swarm_size": 100,
+                "epochs": 15000,
+                "w": 0.7,
+                "c1": 2.0,
+                "c2": 2.0
+            }
+        },
+        "IteratedGreedySolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "temperature": 0.5,
+                "destruction_size": 4,
+                "iterations": 200000
+            }
+        },
+        "ILSSolver": {
+            "active": false,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "iterations": 10000,
+                "perturbation_strength": 3
+            }
+        },
+        "SASolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "initial_temp": -1,
+                "cooling_rate": 0.95,
+                "max_outer": 1000,
+                "max_inner": 1000
+            }
+        },
+        "GASolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "generations": 2000,
+                "pop_size": 100,
+                "mutation_rate": 0.2,
+                "crossover_rate": 0.9
+            }
+        },
+        "TabuSolver": {
+            "active": true,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "max_iter": 20000,
+                "tabu_tenure": 10
+            }
+        },
+        "RandomSearchSolver": {
+            "active": false,
+            "use_neh_seed": true,
+            "init": {},
+            "solve": {
+                "iterations": 1000
+            }
+        }
+    }
+}
